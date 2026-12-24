@@ -1,21 +1,205 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
-    <meta charset="UTF-8">
+    <title>Trip Planner — Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Trip Planner</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧳</text></svg>">
     <style>
-        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f5f0; color: #1a3a5c; }
-        main { text-align: center; padding: 1rem; }
-        h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
-        p { margin: 0; color: #666; font-size: 0.9rem; }
+        :root {
+            --bg: hsl(220 20% 94%);
+            --card: hsl(0 0% 100%);
+            --border: hsl(214 32% 91%);
+            --text: hsl(222 47% 15%);
+            --muted: hsl(215 16% 47%);
+            --primary: hsl(215 60% 30%);
+            --primary-hover: hsl(215 60% 25%);
+            --error-bg: hsl(0 86% 97%);
+            --error-border: hsl(0 72% 91%);
+            --error-text: hsl(0 84% 40%);
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --ring: 0 0 0 3px hsl(215 60% 90%);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { height: 100%; }
+
+        body {
+            margin: 0;
+            padding: 1rem;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 0.875rem;
+            color: var(--text);
+            background: var(--bg);
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, hsla(215, 60%, 30%, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, hsla(0, 70%, 50%, 0.03) 0%, transparent 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 26rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .alert {
+            display: none;
+            padding: 0.75rem 1rem;
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-bottom: 1px solid var(--error-border);
+            font-size: 0.875rem;
+        }
+
+        .content {
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .emoji-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+        .title {
+            margin: 0 0 0.25rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            margin: 0 0 0.25rem;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text);
+        }
+
+        .description {
+            margin: 0 0 1.5rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .input {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            font-size: 1rem;
+            font-family: inherit;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--card);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            margin-bottom: 1rem;
+        }
+
+        .input::placeholder { color: var(--muted); }
+        .input:focus { outline: none; border-color: var(--primary); box-shadow: var(--ring); }
+
+        .button {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.05s ease;
+        }
+
+        .button:hover { background: var(--primary-hover); }
+        .button:active { transform: translateY(1px); }
+
+        .footer-note {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
     </style>
 </head>
+
 <body>
-    <main>
-        <h1>🧳 Trip Planner</h1>
-        <p>Use the link you were given to open a trip.</p>
-    </main>
+    <div class="card">
+        <div class="alert" data-id="alert">
+            Incorrect password. Please try again.
+        </div>
+        <div class="content">
+            <div class="emoji-icon">🧳</div>
+            <h1 class="title">Trip Planner</h1>
+            <p class="subtitle">Our trips</p>
+            <p class="description">Enter the password to see the trips</p>
+            <input class="input" data-id="password" type="password" placeholder="Enter password" autofocus />
+            <button class="button" data-id="button" type="button">Open →</button>
+        </div>
+    </div>
+    <div class="footer-note">🔒 Password protected</div>
+
+    <script type="module">
+        class PasswordGate {
+            constructor() {
+                this.elements = {
+                    alert: document.querySelector('[data-id="alert"]'),
+                    password: document.querySelector('[data-id="password"]'),
+                    button: document.querySelector('[data-id="button"]')
+                };
+                this.init();
+            }
+
+            init() {
+                this.elements.button.addEventListener('click', () => this.handleSubmit());
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') this.handleSubmit();
+                });
+            }
+
+            async handleSubmit() {
+                const password = this.elements.password.value;
+                await this.login(password);
+            }
+
+            async hashPassword(password) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hashBuffer = await crypto.subtle.digest('SHA-1', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            async login(password) {
+                const hash = await this.hashPassword(password);
+                const url = hash + '/index.html';
+                try {
+                    const response = await fetch(url);
+                    if (response.status >= 200 && response.status < 400) {
+                        window.location = url;
+                    } else {
+                        this.handleError(hash);
+                    }
+                } catch (error) {
+                    this.handleError(hash);
+                }
+            }
+
+            handleError(hash) {
+                        this.elements.alert.style.display = 'block';
+                this.elements.password.setAttribute('placeholder', 'Incorrect password');
+                this.elements.password.value = '';
+            }
+        }
+
+        new PasswordGate();
+    </script>
 </body>
 </html>
