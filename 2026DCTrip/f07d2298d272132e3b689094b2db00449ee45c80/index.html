@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="1800">
+    <title>Washington D.C. Trip 2026</title>
+    <style>
+        :root {
+            --primary: #1a3a5c;
+            --primary-light: #2c5f8a;
+            --accent: #c8102e;
+            --accent-light: #ff6b6b;
+            --gold: #b4975a;
+            --bg: #f5f5f0;
+            --card-bg: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #666;
+            --highlight-bg: #fff8e1;
+            --highlight-border: #ffc107;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'%3E%3Cpath d='M50 2 L52 8 H58 L53 12 L55 18 L50 14 L45 18 L47 12 L42 8 H48 Z' fill='rgba(255,255,255,0.05)'/%3E%3C/svg%3E") repeat;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+            position: relative;
+        }
+
+        .header .hotel-info {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .current-time {
+            text-align: center;
+            padding: 0.5rem;
+            background: var(--highlight-bg);
+            border-bottom: 2px solid var(--highlight-border);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .current-time strong { color: var(--primary); }
+
+        .tabs {
+            display: flex;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.9rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover { background: #f8f8f8; color: var(--primary); }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--accent);
+            background: #fafafa;
+        }
+
+        .tab .tab-date {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .tab-content { display: none; padding: 1rem; max-width: 800px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+
+        .event-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1rem 1rem 1rem 1.2rem;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-light);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .event-card.highlight {
+            border-left-color: var(--highlight-border);
+            background: var(--highlight-bg);
+            box-shadow: 0 0 0 2px var(--highlight-border), var(--shadow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 2px var(--highlight-border), var(--shadow); }
+            50% { box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.3), var(--shadow); }
+        }
+
+        .event-card.highlight::before {
+            content: '📍 HAPPENING NOW';
+            position: absolute;
+            top: -10px;
+            right: 12px;
+            background: var(--highlight-border);
+            color: #333;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .event-time {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .event-details {
+            font-size: 0.88rem;
+            color: var(--text-light);
+        }
+
+        .event-details ul {
+            margin: 0.4rem 0 0 1.2rem;
+            padding: 0;
+        }
+
+        .event-details li { margin-bottom: 0.2rem; }
+
+        .section-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1.2rem 0 0.6rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .note-card {
+            background: #e8f4fd;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #2196f3;
+            font-size: 0.88rem;
+        }
+
+        .note-card.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .note-card.important {
+            background: #fce4ec;
+            border-left-color: var(--accent);
+        }
+
+        .note-card strong { color: var(--primary); }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .option-item {
+            background: #f0f4f8;
+            padding: 0.5rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .option-item .emoji { font-size: 1rem; }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.4rem; }
+            .tab { font-size: 0.75rem; padding: 0.7rem 0.3rem; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🏛️ Washington, D.C. — 2026</h1>
+    <div class="subtitle">8th Grade Class Trip</div>
+    <div class="hotel-info">🏨 Hyatt Regency Bethesda · 7400 Wisconsin Ave, Bethesda, MD 20814 · (301) 657-1234</div>
+</div>
+
+<div class="current-time" id="currentTime"></div>
+
+<div class="tabs">
+    <button class="tab active" onclick="showTab('wed')" id="tab-wed">
+        Wednesday
+        <span class="tab-date">Apr 29</span>
+    </button>
+    <button class="tab" onclick="showTab('thu')" id="tab-thu">
+        Thursday
+        <span class="tab-date">Apr 30</span>
+    </button>
+    <button class="tab" onclick="showTab('fri')" id="tab-fri">
+        Friday
+        <span class="tab-date">May 1</span>
+    </button>
+</div>
+
+<!-- ==================== WEDNESDAY ==================== -->
+<div class="tab-content active" id="content-wed">
+
+    <div class="section-header">🌅 Wednesday Morning — April 29</div>
+
+    <div class="event-card" data-start="2026-04-29T05:30" data-end="2026-04-29T06:00">
+        <div class="event-time">5:30 AM</div>
+        <div class="event-title">Arrive at Goff Gym</div>
+        <div class="event-details">
+            Be at school by <strong>5:30 AM at the latest</strong>. Buses leave at 6:00 AM — they WILL leave without you.
+            Report to the gym for attendance, find your bus number, and wait with your group.
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-29T06:00" data-end="2026-04-29T13:00">
+        <div class="event-time">6:00 AM — Departure</div>
+        <div class="event-title">🚌 Bus Ride to Washington, D.C.</div>
+        <div class="event-details">
+            The ride takes approximately 6–8 hours. DVDs on the bus. Eat your packed lunch on the bus.
+            <ul>
+                <li>Prescription medications must be given to the nurse before boarding</li>
+                <li>You will keep the same seats for the entire trip</li>
+                <li>One rest stop for bathrooms only (no food/drink purchases)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section-header">🏛️ Wednesday Afternoon</div>
+
+    <div class="event-card" data-start="2026-04-29T13:00" data-end="2026-04-29T15:00">
+        <div class="event-time">1:00 PM – 3:00 PM (depending on traffic)</div>
+        <div class="event-title">Arlington National Cemetery</div>
+        <div class="event-details">
+            Buses arrive at Arlington National Cemetery. Each group gets passes from their chaperone and takes a tram to see the <strong>Changing of the Guard</strong> at the Tomb of the Unknown Soldier.
+            <ul>
+                <li>Speak quietly and be respectful</li>
+                <li>No running, climbing, or horseplay</li>
+                <li>Do not touch or sit on gravestones or monuments</li>
+                <li>If you hear "Taps" or see the flag during a ceremony, stand still and place your hand over your heart</li>
+                <li>No food allowed — bring water and stay hydrated</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section-header">🌙 Wednesday Night</div>
+
+    <div class="event-card" data-start="2026-04-29T15:00" data-end="2026-04-29T18:00">
+        <div class="event-time">After Arlington</div>
+        <div class="event-title">Iwo Jima Memorial Stop</div>
+        <div class="event-details">Quick stop at the Iwo Jima Memorial on the way to dinner.</div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-29T18:30" data-end="2026-04-29T20:30">
+        <div class="event-time">6:30 PM – 8:30 PM</div>
+        <div class="event-title">🍽️ Dinner at Fashion Center Mall</div>
+        <div class="event-details">
+            You'll get a dinner voucher from your chaperone. Eat first, shop after, and stay with your chaperone.
+            After dinner, board the buses and head back to the hotel.
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-29T20:30" data-end="2026-04-29T23:59">
+        <div class="event-time">After Dinner</div>
+        <div class="event-title">🏨 Arrive at Hyatt Regency Bethesda</div>
+        <div class="event-details">
+            Go straight to your room and be respectful — it will be late.
+            <ul>
+                <li>Take the phone off the hook</li>
+                <li>Make a plan with your group for the morning (itinerary, wakeup, breakfast)</li>
+                <li>Notify chaperone if you need anything (ice, water, etc.) — one student out at a time</li>
+                <li>Stay in your room until your bus captain comes to seal your room</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="note-card important">
+        <strong>⚠️ Chaperones will hold all room keys and give out t-shirts</strong> — these must be worn on Thursday. No cutting or altering.
+    </div>
+</div>
+
+<!-- ==================== THURSDAY ==================== -->
+<div class="tab-content" id="content-thu">
+
+    <div class="section-header">🌅 Thursday Morning — April 30</div>
+
+    <div class="event-card" data-start="2026-04-30T06:00" data-end="2026-04-30T07:30">
+        <div class="event-time">6:00 AM – 7:30 AM</div>
+        <div class="event-title">🍳 Breakfast at Hotel</div>
+        <div class="event-details">Buffet breakfast in the dining room. Make sure you eat — it's a long day!</div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-30T07:30" data-end="2026-04-30T07:45">
+        <div class="event-time">7:45 AM</div>
+        <div class="event-title">🚌 Board Buses & Depart</div>
+        <div class="event-details">
+            Make sure you take <strong>everything you will need for the day</strong>.
+            <br><strong>We will not see the buses until 7:30 PM.</strong>
+        </div>
+    </div>
+
+    <div class="note-card important">
+        <strong>🚨 IN DC, YOU MUST STAY WITH YOUR CHAPERONE THE ENTIRE TIME</strong>
+    </div>
+
+    <div class="section-header">🗽 First Stop — Prior to Museums Opening</div>
+
+    <div class="event-card" data-start="2026-04-30T08:30" data-end="2026-04-30T08:45">
+        <div class="event-time">8:30 – 8:45 AM · Drop-off</div>
+        <div class="event-title">📍 Drop-off at Lincoln Memorial</div>
+        <div class="event-details">Buses drop off near the Lincoln Memorial area.</div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-30T08:45" data-end="2026-04-30T10:00">
+        <div class="event-time">8:45 AM – 10:00 AM · Walk the Memorials</div>
+        <div class="event-title">🚶 Memorial Walk</div>
+        <div class="event-details">
+            Walk the following memorials with your chaperone:
+            <ul>
+                <li>Vietnam Veterans Memorial</li>
+                <li>Korean War Veterans Memorial</li>
+                <li>World War II Memorial</li>
+                <li>Lincoln Memorial</li>
+                <li>Washington Monument (view)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section-header">🏛️ Museums Open at 10:00 AM — Lunch ON YOUR OWN</div>
+
+    <div class="note-card">
+        <strong>ℹ️ Choose your museums!</strong> Visit various museums and monuments with your chaperone. Chaperones will provide meal money for lunch and dinner.
+    </div>
+
+    <div class="event-card" data-start="2026-04-30T10:00" data-end="2026-04-30T17:30">
+        <div class="event-time">10:00 AM – 5:30 PM · Museum & Monument Options</div>
+        <div class="event-title">🎟️ Museums & Attractions (Choose Your Own)</div>
+        <div class="event-details">
+            <div class="options-grid">
+                <div class="option-item"><span class="emoji">🕯️</span> Holocaust Museum (timed ticket)</div>
+                <div class="option-item"><span class="emoji">🚀</span> Air and Space Museum (timed ticket)</div>
+                <div class="option-item"><span class="emoji">📜</span> National Archives Building</div>
+                <div class="option-item"><span class="emoji">🪙</span> National Mint</div>
+                <div class="option-item"><span class="emoji">🦕</span> Natural History Museum</div>
+                <div class="option-item"><span class="emoji">🕵️</span> Spy Museum</div>
+                <div class="option-item"><span class="emoji">✊</span> Nat'l Museum of African American History & Culture (timed ticket)</div>
+                <div class="option-item"><span class="emoji">📜</span> National Archives</div>
+                <div class="option-item"><span class="emoji">🎭</span> Ford's Theatre (100 tickets - 11am)</div>
+                <div class="option-item"><span class="emoji">🏛️</span> The People's House</div>
+                <div class="option-item"><span class="emoji">🕰️</span> Old Clock Tower</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header">🌙 Thursday Night</div>
+
+    <div class="event-card" data-start="2026-04-30T17:30" data-end="2026-04-30T19:30">
+        <div class="event-time">5:30 PM – 7:30 PM</div>
+        <div class="event-title">🍽️ Dinner at Ronald Reagan International Building</div>
+        <div class="event-details">Meet for dinner at the Ronald Reagan International Building.</div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-30T19:30" data-end="2026-04-30T20:00">
+        <div class="event-time">7:30 PM</div>
+        <div class="event-title">🏛️ White House Visitor Center</div>
+        <div class="event-details">Meet as a group at the White House Visitor Center and view The White House.</div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-30T20:00" data-end="2026-04-30T23:00">
+        <div class="event-time">After White House · Night Tour</div>
+        <div class="event-title">🌃 Night Tour by Bus</div>
+        <div class="event-details">
+            Buses pick up from the White House area. <strong>Wear your neon bracelets!</strong>
+            <ul>
+                <li>Jefferson Memorial</li>
+                <li>FDR Memorial</li>
+                <li>MLK Memorial</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-04-30T23:00" data-end="2026-04-30T23:59">
+        <div class="event-time">Late Evening</div>
+        <div class="event-title">🏨 Return to Hotel</div>
+        <div class="event-details">
+            It will be late. Go directly to your room. Be respectful of sleeping guests.
+            Take the phone off the hook, make a plan for the morning, and wait for your chaperone to tape your room.
+        </div>
+    </div>
+
+    <div class="note-card warning">
+        <strong>📱 Charge Your Cell Phones!</strong>
+    </div>
+</div>
+
+<!-- ==================== FRIDAY ==================== -->
+<div class="tab-content" id="content-fri">
+
+    <div class="section-header">🌅 Friday Morning — May 1</div>
+
+    <div class="event-card" data-start="2026-05-01T06:00" data-end="2026-05-01T07:30">
+        <div class="event-time">6:00 AM – 7:30 AM</div>
+        <div class="event-title">🍳 Breakfast at Hotel</div>
+        <div class="event-details">
+            Buffet breakfast in the dining room. After breakfast, go back to your room to get luggage for departure.
+            <ul>
+                <li>Chaperones will check rooms to make sure nothing is left behind</li>
+                <li>Prop your room door open with a chair when finished</li>
+                <li>Leave all keys on the desk/dresser</li>
+                <li>Bus captains will send you to your bus once all clear</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-05-01T08:00" data-end="2026-05-01T08:30">
+        <div class="event-time">8:00 AM</div>
+        <div class="event-title">🚌 Depart Hotel</div>
+        <div class="event-details">Leave the hotel and head into D.C.</div>
+    </div>
+
+    <div class="section-header">🏛️ Arrive in DC</div>
+
+    <div class="event-card" data-start="2026-05-01T08:30" data-end="2026-05-01T09:00">
+        <div class="event-time">~8:30 AM</div>
+        <div class="event-title">📸 GROUP PICTURE at the Capitol</div>
+        <div class="event-details">
+            Depart buses and take a group picture at the Capitol.
+            <br><strong>STAY TOGETHER! DO NOT LEAVE UNTIL THE GROUP PICTURE IS TAKEN.</strong>
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-05-01T09:00" data-end="2026-05-01T11:00">
+        <div class="event-time">After Group Picture</div>
+        <div class="event-title">🚶 Explore East National Mall</div>
+        <div class="event-details">
+            Walk with your chaperone(s) to visit:
+            <ul>
+                <li>Library of Congress</li>
+                <li>Supreme Court</li>
+                <li>National Archives</li>
+                <li>Botanical Gardens</li>
+                <li>Native American Museum</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section-header">🍽️ Lunch in DC</div>
+
+    <div class="event-card" data-start="2026-05-01T11:00" data-end="2026-05-01T12:30">
+        <div class="event-time">11:00 AM – 12:30 PM</div>
+        <div class="event-title">🍕 Lunch at Union Station</div>
+        <div class="event-details">
+            Meet for lunch at Union Station. Students should eat before boarding buses. Chaperones will provide meal money.
+        </div>
+    </div>
+
+    <div class="section-header">🚌 Heading Home</div>
+
+    <div class="event-card" data-start="2026-05-01T12:30" data-end="2026-05-01T18:00">
+        <div class="event-time">12:30 PM — Departure</div>
+        <div class="event-title">🚌 Depart Union Station for Home</div>
+        <div class="event-details">
+            Buses will be located in the Union Station parking garage. Long ride home!
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-05-01T18:00" data-end="2026-05-01T20:00">
+        <div class="event-time">En Route</div>
+        <div class="event-title">🍽️ Dinner Stop on Thruway</div>
+        <div class="event-details">
+            One stop for dinner. Chaperones will provide meal money. Bus stops TBD.
+            <br>Your bus captain will let you know when to text your parents with the pickup time.
+        </div>
+    </div>
+
+    <div class="event-card" data-start="2026-05-01T21:00" data-end="2026-05-01T22:00">
+        <div class="event-time">~9:00 PM (subject to traffic)</div>
+        <div class="event-title">🏫 Arrive at Goff for Pickup</div>
+        <div class="event-details">
+            Anticipating 9 PM arrival, but subject to change based on traffic.
+        </div>
+    </div>
+
+    <div class="note-card important">
+        <strong>⚠️ PARENTS:</strong> Please be on time for student pickup Friday night. It will be late and everyone will be tired. If there are extenuating circumstances, communicate with your child/chaperone so we can organize pickup.
+    </div>
+</div>
+
+<div class="footer">
+    🇺🇸 Washington D.C. Class Trip 2026 · Auto-refreshes every 30 minutes
+    <br>Last updated: <span id="lastUpdate"></span>
+</div>
+
+<script>
+    function showTab(day) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-' + day).classList.add('active');
+        document.getElementById('content-' + day).classList.add('active');
+    }
+
+    function updateTime() {
+        const now = new Date();
+        const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' };
+        document.getElementById('currentTime').innerHTML = '🕐 Current Time (ET): <strong>' + now.toLocaleString('en-US', opts) + '</strong>';
+        document.getElementById('lastUpdate').textContent = now.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York' });
+    }
+
+    function highlightCurrent() {
+        const now = new Date();
+        // For testing, uncomment and set a specific time:
+        // const now = new Date('2026-04-30T09:00:00-04:00');
+
+        document.querySelectorAll('.event-card').forEach(card => {
+            card.classList.remove('highlight');
+        });
+
+        const cards = document.querySelectorAll('.event-card[data-start]');
+        cards.forEach(card => {
+            const start = new Date(card.dataset.start + ':00-04:00');
+            const end = new Date(card.dataset.end + ':00-04:00');
+            if (now >= start && now <= end) {
+                card.classList.add('highlight');
+            }
+        });
+
+        // Auto-select the correct day tab
+        const wedDate = new Date('2026-04-29T00:00:00-04:00');
+        const thuDate = new Date('2026-04-30T00:00:00-04:00');
+        const friDate = new Date('2026-05-01T00:00:00-04:00');
+        const satDate = new Date('2026-05-02T00:00:00-04:00');
+
+        if (now >= friDate && now < satDate) {
+            showTab('fri');
+        } else if (now >= thuDate && now < friDate) {
+            showTab('thu');
+        } else if (now >= wedDate && now < thuDate) {
+            showTab('wed');
+        }
+    }
+
+    updateTime();
+    highlightCurrent();
+    setInterval(updateTime, 30000);
+    setInterval(highlightCurrent, 60000);
+</script>
+
+</body>
+</html>

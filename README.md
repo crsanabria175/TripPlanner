@@ -38,3 +38,7 @@ So the trip pages here must never contain private information (home address, hot
 ## Change a trip's password
 
 Rename the hash folder to the SHA-1 of the new password, then commit and push.
+
+## Archive
+
+`2026DCTrip/` holds the files from the 2026 Washington, D.C. class trip, kept for history. It is listed under `exclude` in `_config.yml`, so GitHub Pages does not publish it. The files are still readable in the repo itself.
