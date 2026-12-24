@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>2023 Philadelphia Trip</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <style>
 
         :root {
@@ -255,7 +256,32 @@
         .event-meta a { color: var(--primary-light); font-weight: 600; text-decoration: none; }
         .event-meta a:hover { text-decoration: underline; }
         .footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.75rem; }
-    </style>
+
+        /* Overview */
+        .panel { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 1rem; margin-bottom: 0.75rem; }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+        .stat { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 0.7rem 0.5rem; text-align: center; border-top: 3px solid var(--gold); }
+        .stat-num { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.72rem; color: var(--text-light); }
+        .map-panel { padding: 0.75rem; }
+        #map { height: 460px; border-radius: 10px; background: #e8eef3; position: relative; z-index: 1; }
+        .map-msg { padding: 1rem; color: var(--text-light); font-size: 0.88rem; }
+        .map-legend { font-size: 0.78rem; color: var(--text-light); margin-top: 0.5rem; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+        .chip { border: 2px solid var(--chip, #999); background: white; color: var(--chip, #333); font-weight: 700; font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer; font-family: inherit; }
+        .chip.active { background: var(--chip, #333); color: white; }
+        .pin { font-size: 1.4rem; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+        .day-list { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 0.8rem 1rem; margin-bottom: 0.6rem; border-left: 4px solid var(--c, #999); }
+        .day-list h3 { font-size: 0.98rem; color: var(--primary); display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+        .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
+        .day-list h3 a:hover { text-decoration: underline; }
+        .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
+        .day-list ol { margin: 0.4rem 0 0 1.3rem; font-size: 0.86rem; color: var(--text); }
+        .day-list li span { color: var(--text-light); }
+        @media (max-width: 600px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            #map { height: 340px; }
+        }    </style>
 </head>
 <body>
 
@@ -267,7 +293,11 @@
 </div>
 
 <div class="tabs">
-    <button class="tab active" onclick="showTab('thu')" id="tab-thu">
+    <button class="tab active" onclick="showTab('overview')" id="tab-overview">
+        Overview
+        <span class="tab-date">Map</span>
+    </button>
+    <button class="tab" onclick="showTab('thu')" id="tab-thu">
         Thursday
         <span class="tab-date">Nov 2</span>
     </button>
@@ -285,8 +315,23 @@
     </button>
 </div>
 
+<!-- ==================== OVERVIEW ==================== -->
+<div class="tab-content active" id="content-overview">
+
+    <div class="section-header">🗺️ Trip Overview</div>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="panel map-panel">
+        <div class="chip-row" id="mapChips"></div>
+        <div id="map"><div class="map-msg">Loading map…</div></div>
+        <div class="map-legend">🏡 Lodging (town only) · ● Stop (colored by day). Dashed lines are straight-line guides until the road route loads.</div>
+    </div>
+
+    <div id="stopLists"></div>
+</div>
 <!-- ==================== THURSDAY ==================== -->
-<div class="tab-content active" id="content-thu">
+<div class="tab-content" id="content-thu">
 
     <div class="note-card">
         <strong>📅 The day before — Wednesday, Nov 1:</strong> Pick up the rental by 6:00 PM.
@@ -394,14 +439,189 @@
     🔔 Philadelphia Trip 2023 · A record of the trip
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
     function showTab(day) {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         document.getElementById('tab-' + day).classList.add('active');
         document.getElementById('content-' + day).classList.add('active');
+        if (day === 'overview') onOverviewShown();
     }
-</script>
+
+    /* ===================== Trip data ===================== */
+    const ROUTE_KEY = 'tripPlannerPhilly2023Routes';
+    const STATS = [
+        ['4 days', 'November 2 – 5, 2023'],
+        ['1 stay', 'Schwenksville, PA'],
+        ['@stops', 'Stops'],
+        ['PA · NJ', 'Where we went']
+    ];
+    const PLACES = {
+        lodging:  { name: 'Lodging — Schwenksville, PA (town only)', lat: 40.2562, lon: -75.4638, kind: 'lodging', icon: '🏡' },
+        vf:       { name: 'Valley Forge National Historical Park', addr: '1400 N Outer Line Dr, King of Prussia, PA 19406', lat: 40.1013, lon: -75.4226 },
+        indep:    { name: 'Independence Hall & Liberty Bell', addr: '520 Chestnut St, Philadelphia, PA 19106', lat: 39.9490, lon: -75.1500 },
+        batt:     { name: 'Battleship New Jersey', addr: '62 Battleship Pl, Camden, NJ 08103', lat: 39.9370, lon: -75.1322 },
+        betsy:    { name: 'Betsy Ross House', addr: '239 Arch St, Philadelphia, PA 19106', lat: 39.9523, lon: -75.1450 },
+        mint:     { name: 'U.S. Mint', addr: '151 N Independence Mall E, Philadelphia, PA 19106', lat: 39.9534, lon: -75.1491 },
+        kop:      { name: 'King of Prussia Mall', addr: '160 N Gulph Rd, King of Prussia, PA 19406', lat: 40.0885, lon: -75.3909 },
+        aquarium: { name: 'Adventure Aquarium', addr: '1 Riverside Dr, Camden, NJ 08103', lat: 39.9461, lon: -75.1312 },
+        amrev:    { name: 'Museum of the American Revolution', addr: '101 S 3rd St, Philadelphia, PA 19106', lat: 39.9484, lon: -75.1458 },
+        davios:   { name: "Davio's Northern Italian Steakhouse", addr: '200 Main St, King of Prussia, PA 19406', lat: 40.0841, lon: -75.4050 }
+    };
+    const MAP_DAYS = [
+        { id: 'thu', label: 'Thu, Nov 2', short: 'Thu', color: '#c8102e', stops: [
+            { p: 'lodging', t: 'Arrive 1:15 PM' }, { p: 'vf', t: '3:00 PM' } ] },
+        { id: 'fri', label: 'Fri, Nov 3', short: 'Fri', color: '#1565c0', stops: [
+            { p: 'lodging', t: 'Start' }, { p: 'indep', t: '9:00 AM' }, { p: 'batt', t: '11:30 AM' },
+            { p: 'betsy', t: '2:30 PM (lunch at 2:00)' }, { p: 'mint', t: '3:30 PM' }, { p: 'kop', t: '6:00 PM' },
+            { p: 'lodging', t: 'Back to the lodging' } ] },
+        { id: 'sat', label: 'Sat, Nov 4', short: 'Sat', color: '#2e7d32', stops: [
+            { p: 'lodging', t: 'Start' }, { p: 'aquarium', t: '9:30 AM' }, { p: 'amrev', t: '1:00 PM' },
+            { p: 'davios', t: '5:45 PM dinner' }, { p: 'lodging', t: 'Back to the lodging' } ] },
+        { id: 'sun', label: 'Sun, Nov 5', short: 'Sun', color: '#ef6c00', stops: [
+            { p: 'lodging', t: 'Depart Pennsylvania 10:00 AM' } ] }
+    ];
+    /* ===================== Overview map ===================== */
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function mapsLink(addr) {
+        return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr);
+    }
+
+    let map = null;
+    let mapFilter = 'all';
+    const mapMarkers = [];   // { marker, days:[ids] }
+    const mapLines = {};     // dayId -> polyline
+
+    function placeVisits(pid) {
+        const out = [];
+        MAP_DAYS.forEach(d => d.stops.forEach(s => { if (s.p === pid && s.t !== 'Start') out.push({ day: d, t: s.t }); }));
+        return out;
+    }
+
+    function renderOverview() {
+        const stops = Object.values(PLACES).filter(p => p.kind !== 'lodging').length;
+        document.getElementById('statGrid').innerHTML = STATS.map(s =>
+            '<div class="stat"><div class="stat-num">' + esc(s[0].replace('@stops', stops)) + '</div><div class="stat-label">' + esc(s[1]) + '</div></div>').join('');
+
+        const chips = document.getElementById('mapChips');
+        chips.innerHTML = '<button class="chip active" data-f="all" style="--chip:#1a3a5c">All days</button>' +
+            MAP_DAYS.map(d => '<button class="chip" data-f="' + d.id + '" style="--chip:' + d.color + '">' + d.short + '</button>').join('');
+        chips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setMapFilter(c.dataset.f)));
+
+        document.getElementById('stopLists').innerHTML = MAP_DAYS.map(d =>
+            '<div class="day-list" style="--c:' + d.color + '">' +
+            '<h3><a onclick="showTab(\'' + d.id + '\')">' + d.label + ' →</a><span class="day-miles" id="miles-' + d.id + '"></span></h3>' +
+            '<ol>' + d.stops.map(s => '<li>' + esc(PLACES[s.p].name) + ' <span>· ' + esc(s.t) + '</span></li>').join('') + '</ol></div>').join('');
+    }
+
+    function initMap() {
+        const box = document.getElementById('map');
+        if (map) return;
+        if (typeof L === 'undefined') {
+            box.innerHTML = '<div class="map-msg">The map could not load. It needs an internet connection. The day-by-day lists below still work.</div>';
+            return;
+        }
+        box.innerHTML = '';
+        map = L.map('map', { scrollWheelZoom: false });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors'
+        }).addTo(map);
+
+        Object.keys(PLACES).forEach(pid => {
+            const pl = PLACES[pid];
+            const visits = placeVisits(pid);
+            const days = Array.from(new Set(MAP_DAYS.filter(d => d.stops.some(s => s.p === pid)).map(d => d.id)));
+            let marker;
+            if (pl.kind === 'lodging') {
+                marker = L.marker([pl.lat, pl.lon], {
+                    icon: L.divIcon({ className: '', html: '<div class="pin">' + pl.icon + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] })
+                });
+            } else {
+                const first = MAP_DAYS.find(d => d.id === days[0]);
+                marker = L.circleMarker([pl.lat, pl.lon], { radius: 9, color: '#fff', weight: 2, fillColor: first.color, fillOpacity: 0.95 });
+            }
+            const visitHtml = visits.map(v => esc(v.day.label) + ' · ' + esc(v.t)).join('<br>');
+            marker.bindPopup('<strong>' + esc(pl.name) + '</strong>' + (pl.addr ? '<br>' + esc(pl.addr) : '') +
+                (visitHtml ? '<br><br>' + visitHtml : '') +
+                (pl.addr ? '<br><a href="' + mapsLink(pl.addr) + '" target="_blank" rel="noopener">Directions</a>' : ''));
+            marker.addTo(map);
+            mapMarkers.push({ marker, days });
+        });
+
+        MAP_DAYS.forEach(d => {
+            const pts = d.stops.map(s => [PLACES[s.p].lat, PLACES[s.p].lon]);
+            mapLines[d.id] = L.polyline(pts, { color: d.color, weight: 4, opacity: 0.85, dashArray: '6 8' }).addTo(map);
+        });
+
+        setMapFilter('all');
+        loadRoutes();
+    }
+
+    function setMapFilter(f) {
+        mapFilter = f;
+        document.querySelectorAll('#mapChips .chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+        if (!map) return;
+
+        const bounds = [];
+        mapMarkers.forEach(m => {
+            const show = f === 'all' || m.days.includes(f);
+            if (show) { m.marker.addTo(map); bounds.push(m.marker.getLatLng()); } else { map.removeLayer(m.marker); }
+        });
+        MAP_DAYS.forEach(d => {
+            const show = f === 'all' || d.id === f;
+            if (show) mapLines[d.id].addTo(map); else map.removeLayer(mapLines[d.id]);
+        });
+        if (bounds.length) map.fitBounds(L.latLngBounds(bounds), { padding: [30, 30], maxZoom: 15 });
+    }
+
+    async function loadRoutes() {
+        let cache = {};
+        try { cache = JSON.parse(localStorage.getItem(ROUTE_KEY)) || {}; } catch (e) { cache = {}; }
+        let dirty = false;
+
+        for (const d of MAP_DAYS) {
+            if (d.stops.length < 2) continue;
+            const pts = d.stops.map(s => PLACES[s.p]);
+            const key = d.id + ':' + d.stops.map(s => s.p).join('>');
+            let route = cache[key];
+            if (!route) {
+                try {
+                    const coords = pts.map(p => p.lon + ',' + p.lat).join(';');
+                    const res = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=simplified&geometries=geojson');
+                    if (!res.ok) throw new Error('route failed');
+                    const data = await res.json();
+                    if (data.code !== 'Ok') throw new Error('no route');
+                    route = {
+                        pts: data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]),
+                        miles: Math.round(data.routes[0].distance / 1609.344)
+                    };
+                    cache[key] = route;
+                    dirty = true;
+                } catch (e) {
+                    continue; // keep the dashed guide line
+                }
+            }
+            mapLines[d.id].setLatLngs(route.pts);
+            mapLines[d.id].setStyle({ dashArray: null });
+            const label = document.getElementById('miles-' + d.id);
+            if (label) label.textContent = '≈ ' + route.miles + ' mi by road';
+        }
+
+        if (dirty) { try { localStorage.setItem(ROUTE_KEY, JSON.stringify(cache)); } catch (e) { /* storage full */ } }
+    }
+
+    function onOverviewShown() {
+        initMap();
+        if (map) setTimeout(() => { map.invalidateSize(); setMapFilter(mapFilter); }, 50);
+    }
+
+    renderOverview();
+    onOverviewShown();</script>
 
 </body>
 </html>
