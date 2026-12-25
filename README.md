@@ -14,6 +14,7 @@ TripPlanner/
     ├── 2026DCTrip/index.html
     ├── 2026SmokyMountainsTrip/index.html
     ├── 2023PhiladelphiaTrip/index.html
+    ├── 2022NewPaltzTrip/index.html
     └── 2021DCTrip/index.html
 ```
 
