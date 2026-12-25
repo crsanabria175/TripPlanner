@@ -478,10 +478,6 @@
         <div class="event-meta">📍 131 The Island Dr, Pigeon Forge, TN 37863 · <a href="https://www.google.com/maps/search/?api=1&query=131%20The%20Island%20Dr%2C%20Pigeon%20Forge%2C%20TN%2037863" target="_blank" rel="noopener">Map</a></div>
     </div>
 
-    <div class="note-card">
-        <strong>ℹ️ Note:</strong> There is no charge for Dick's Last Resort in the transaction list, so that dinner may be missing from the costs.
-    </div>
-
     <div class="panel spend" id="spend-tue"></div>
 </div>
 
@@ -558,8 +554,7 @@
         fuel:     { title: 'Gas stations (fuel & road stops)',icon: '⛽', color: '#ef6c00' },
         shopping: { title: 'Souvenirs & shopping',            icon: '🛍️', color: '#6a1b9a' },
         snacks:   { title: 'Snacks, treats & vending',        icon: '🍦', color: '#b4975a' },
-        parking:  { title: 'Parking',                         icon: '🅿️', color: '#546e7a' },
-        unclear:  { title: 'Unclear charges',                 icon: '❓', color: '#9e9e9e' }
+        parking:  { title: 'Parking',                         icon: '🅿️', color: '#546e7a' }
     };
 
     const TXNS = [
@@ -603,10 +598,10 @@
         ['2026-02-16', 'Sweet! Pigeon Forge',                     'Pigeon Forge, TN',     44.04, 'snacks',   'Candy shop.'],
         ['2026-02-16', 'Big Rock Candy Kitchen',                  'Pigeon Forge, TN',      5.64, 'snacks',   ''],
         ['2026-02-16', '365 Vend',                                'Pigeon Forge, TN',      2.50, 'snacks',   'Vending machine.'],
-        ['2026-02-16', 'Great Smoky Mountain (card reader)',      'Pigeon Forge, TN',     40.55, 'unclear',  'Listed as "SQ *GREAT SMOKY MOUNTAIN". Not sure what this was.'],
-        ['2026-02-16', 'Smokies',                                 'Pigeon Forge, TN',     28.52, 'unclear',  'Listed as "SMOKIES PIGEON FORGE". Not sure what this was.'],
+        ['2026-02-16', 'Great Smoky Mountain (shop)',             'Pigeon Forge, TN',     40.55, 'shopping', 'Listed as "SQ *GREAT SMOKY MOUNTAIN".'],
+        ['2026-02-16', 'Smokies (shop)',                            'Pigeon Forge, TN',     28.52, 'shopping', 'Listed as "SMOKIES PIGEON FORGE".'],
 
-        ['2026-02-17', 'MCC Resort',                              'Pigeon Forge, TN',    150.00, 'unclear',  'Listed as "MCC RESORT PIGEON FORGE". Not sure what this was.'],
+        ['2026-02-17', "Dick's Last Resort",                    'Pigeon Forge, TN',    150.00, 'dining',   'Dinner. Listed as "MCC RESORT PIGEON FORGE" on the card.'],
         ['2026-02-17', 'Smoky Mountain Observation Wheel (likely)','Pigeon Forge, TN',    11.23, 'tickets',  'Listed as "SMOKY MTN OBSN POS".'],
         ['2026-02-17', 'Smokies Life (park store)',               'Gatlinburg, TN',        5.00, 'shopping', 'Great Smoky Mountains park store.'],
         ['2026-02-17', 'Walgreens',                               'Pigeon Forge, TN',      3.28, 'groceries',''],
@@ -702,7 +697,6 @@
             '<strong>Things to know:</strong><ul style="margin:0.3rem 0 0 1.2rem">' +
             '<li>These figures come from card transactions and order confirmations, and some charges may be missing.</li>' +
             '<li>Gas-station charges are grouped together because the statement does not say what was fuel and what was food.</li>' +
-            '<li>The Dick\'s Last Resort dinner on Feb 17 has no charge in the list.</li>' +
             NOT_COUNTED.map(n => '<li>Not counted: ' + esc(n) + '</li>').join('') +
             '</ul>';
     }
