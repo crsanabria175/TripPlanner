@@ -38,7 +38,7 @@
         .header h1 { font-size: 1.9rem; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
         .header .subtitle { font-size: 1rem; opacity: 0.9; margin-top: 0.25rem; }
 
-        main { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+        main { max-width: 940px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 
         .section-title {
             display: flex;
@@ -91,34 +91,75 @@
         }
         .view-toggle button.active { background: var(--primary-light); color: white; }
 
-        /* Timeline */
-        .timeline { position: relative; margin-left: 0.6rem; padding-left: 1.6rem; border-left: 3px solid var(--gold); }
-        .tl-year {
-            display: inline-block;
+        /* Timeline: a horizontal axis, with small tiles alternating above and below */
+        .tl-scroll { overflow-x: auto; padding: 0.4rem 0 0.6rem; }
+        .tl-hint { display: none; font-size: 0.75rem; color: var(--text-light); margin-bottom: 0.2rem; }
+        .hline {
+            --tile-area: 92px;
+            --axis: 44px;
             position: relative;
-            margin: 0.4rem 0 0.7rem -2.65rem;
-            background: var(--primary);
-            color: white;
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.1rem 0.8rem;
-            border-radius: 999px;
+            display: grid;
+            grid-template-columns: repeat(var(--n), minmax(104px, 1fr));
+            min-width: 780px;
+            padding: 0 38px 0 12px;
         }
-        .tl-item { position: relative; margin-bottom: 0.8rem; }
-        .tl-item::before {
+        .hline::before {
             content: '';
             position: absolute;
-            left: -2.12rem;
-            top: 1.2rem;
-            width: 0.85rem;
-            height: 0.85rem;
-            border-radius: 50%;
-            background: var(--dot, var(--primary-light));
-            border: 3px solid var(--bg);
-            box-shadow: 0 0 0 2px var(--dot, var(--primary-light));
+            left: 0;
+            right: 14px;
+            top: calc(var(--tile-area) + var(--axis) / 2 - 1.5px);
+            height: 3px;
+            background: #9aa4b2;
         }
-        .tl-item .trip { border-left-color: var(--dot, var(--primary-light)); }
-
+        .hline::after {
+            content: '';
+            position: absolute;
+            right: 2px;
+            top: calc(var(--tile-area) + var(--axis) / 2 - 7px);
+            border-left: 13px solid #9aa4b2;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+        }
+        .hl-col { min-width: 0; position: relative; display: grid; grid-template-rows: var(--tile-area) var(--axis) var(--tile-area); justify-items: center; }
+        .hl-top, .hl-bottom { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .hl-top { justify-content: flex-end; }
+        .hl-bottom { justify-content: flex-start; }
+        .hl-dot {
+            align-self: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--c);
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--c);
+            z-index: 1;
+        }
+        .hl-stem { width: 2px; height: 22px; background: var(--c); flex: none; }
+        .hl-top .hl-stem { margin-bottom: -12px; }
+        .hl-bottom .hl-stem { margin-top: -12px; }
+        .hl-tile {
+            flex: none;
+            width: 158px;
+            display: block;
+            background: white;
+            border: 1px solid #d5dbe3;
+            border-top: 4px solid var(--c);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 0.4rem 0.55rem;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .hl-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.14); }
+        .hl-name { display: block; font-size: 0.8rem; font-weight: 700; color: var(--primary); line-height: 1.25; }
+        .hl-range { display: block; font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-top: 0.1rem; }
+        .hl-label { font-size: 0.78rem; font-weight: 700; color: var(--text); text-align: center; }
+        .hl-label small { display: block; font-weight: 400; color: var(--text-light); font-size: 0.7rem; }
+        .hl-top .hl-label { padding-bottom: 0.15rem; }
+        .hl-bottom .hl-label { padding-top: 0.15rem; }
         /* Map */
         #map { height: 440px; border-radius: 12px; background: #e8eef3; box-shadow: var(--shadow); position: relative; z-index: 1; }
         .map-msg { padding: 1rem; color: var(--text-light); font-size: 0.88rem; }
@@ -148,6 +189,7 @@
         @media (max-width: 600px) {
             #map { height: 340px; }
             .trip-go { display: none; }
+            .tl-hint { display: block; }
         }
     </style>
 </head>
@@ -195,17 +237,16 @@
         boston:   { name: 'Boston, MA',                    lat: 42.3601, lon: -71.0589 }
     };
 
-    // Newest first.
+    // Newest first. "name", "range" and "short" feed the small timeline tiles.
     const PAST = [
-        { year: 2026, place: 'dc',       href: '2026DCTrip/',              dates: 'April 29 – May 1, 2026',   icon: '🏛️', title: '2026 Washington, D.C.',        desc: '8th grade class trip' },
-        { year: 2026, place: 'smokies',  href: '2026SmokyMountainsTrip/',  dates: 'February 13 – 18, 2026',   icon: '🏔️', title: '2026 Smoky Mountains Trip',    desc: 'Pigeon Forge, Gatlinburg & Sevierville, TN' },
-        { year: 2024, place: 'nyc',      href: '2024NYCTrip/',             dates: 'November 24, 2024',        icon: '🎄', title: '2024 NYC Day Trip',            desc: 'Rockettes Christmas Spectacular, Rockefeller Center & Times Square' },
-        { year: 2023, place: 'philly',   href: '2023PhiladelphiaTrip/',    dates: 'November 2 – 5, 2023',     icon: '🔔', title: '2023 Philadelphia Trip',       desc: 'Valley Forge, Independence Hall, Camden & more' },
-        { year: 2022, place: 'newpaltz', href: '2022NewPaltzTrip/',        dates: 'September 23 – 25, 2022',  icon: '🍎', title: '2022 Weekend in New Paltz',    desc: 'Angry Orchard, Mohonk Preserve & Huguenot Street' },
-        { year: 2022, place: 'boston',   href: '2022BostonAquariumTrip/',  dates: 'August 21, 2022',          icon: '🐠', title: '2022 Boston Aquarium Day Trip', desc: 'New England Aquarium, Boston, MA' },
-        { year: 2021, place: 'dc',       href: '2021DCTrip/',              dates: 'October 15 – 17, 2021',    icon: '🏛️', title: '2021 Washington, D.C.',        desc: 'D.C. monuments & Culpeper, VA' }
+        { year: 2026, place: 'dc',       href: '2026DCTrip/',              dates: 'April 29 – May 1, 2026',   icon: '🏛️', title: '2026 Washington, D.C.',        name: 'D.C. Class Trip',    range: 'Apr 29 – May 1', short: 'Apr 2026', desc: '8th grade class trip' },
+        { year: 2026, place: 'smokies',  href: '2026SmokyMountainsTrip/',  dates: 'February 13 – 18, 2026',   icon: '🏔️', title: '2026 Smoky Mountains Trip',    name: 'Smoky Mountains',    range: 'Feb 13 – 18',    short: 'Feb 2026', desc: 'Pigeon Forge, Gatlinburg & Sevierville, TN' },
+        { year: 2024, place: 'nyc',      href: '2024NYCTrip/',             dates: 'November 24, 2024',        icon: '🎄', title: '2024 NYC Day Trip',            name: 'NYC Day Trip',       range: 'Nov 24',         short: 'Nov 2024', desc: 'Rockettes Christmas Spectacular, Rockefeller Center & Times Square' },
+        { year: 2023, place: 'philly',   href: '2023PhiladelphiaTrip/',    dates: 'November 2 – 5, 2023',     icon: '🔔', title: '2023 Philadelphia Trip',       name: 'Philadelphia',       range: 'Nov 2 – 5',      short: 'Nov 2023', desc: 'Valley Forge, Independence Hall, Camden & more' },
+        { year: 2022, place: 'newpaltz', href: '2022NewPaltzTrip/',        dates: 'September 23 – 25, 2022',  icon: '🍎', title: '2022 Weekend in New Paltz',    name: 'New Paltz',  range: 'Sep 23 – 25',    short: 'Sep 2022', desc: 'Angry Orchard, Mohonk Preserve & Huguenot Street' },
+        { year: 2022, place: 'boston',   href: '2022BostonAquariumTrip/',  dates: 'August 21, 2022',          icon: '🐠', title: '2022 Boston Aquarium Day Trip', name: 'Boston Aquarium',   range: 'Aug 21',         short: 'Aug 2022', desc: 'New England Aquarium, Boston, MA' },
+        { year: 2021, place: 'dc',       href: '2021DCTrip/',              dates: 'October 15 – 17, 2021',    icon: '🏛️', title: '2021 Washington, D.C.',        name: 'Washington, D.C.',   range: 'Oct 15 – 17',    short: 'Oct 2021', desc: 'D.C. monuments & Culpeper, VA' }
     ];
-
     const YEAR_COLORS = { 2026: '#c8102e', 2025: '#00838f', 2024: '#1565c0', 2023: '#2e7d32', 2022: '#ef6c00', 2021: '#6a1b9a' };
     const VIEW_KEY = 'tripPlannerHomeView';
 
@@ -229,18 +270,24 @@
 
     /* ===================== Timeline ===================== */
     function renderTimeline() {
-        let html = '<div class="timeline">';
-        let lastYear = null;
-        PAST.forEach(t => {
-            if (t.year !== lastYear) {
-                html += '<div class="tl-year">' + t.year + '</div>';
-                lastYear = t.year;
-            }
-            html += '<div class="tl-item" style="--dot:' + color(t.year) + '">' + cardHtml(t) + '</div>';
-        });
-        document.getElementById('view-timeline').innerHTML = html + '</div>';
+        // Oldest on the left, newest on the right. Tiles alternate above and below the line.
+        const trips = PAST.slice().reverse();
+        const cols = trips.map((t, i) => {
+            const above = i % 2 === 0;
+            const tile = '<a class="hl-tile" href="' + esc(t.href) + '" title="' + esc(t.title + ' · ' + t.dates + ' · ' + t.desc) + '">' +
+                '<span class="hl-name">' + t.icon + ' ' + esc(t.name) + '</span>' +
+                '<span class="hl-range">' + esc(t.range) + '</span></a>';
+            const label = '<div class="hl-label">' + t.year + '<small>' + esc(t.short.split(' ')[0]) + '</small></div>';
+            const stem = '<span class="hl-stem"></span>';
+            return '<div class="hl-col" style="--c:' + color(t.year) + '">' +
+                '<div class="hl-top">' + (above ? tile + stem : label) + '</div>' +
+                '<span class="hl-dot"></span>' +
+                '<div class="hl-bottom">' + (above ? label : stem + tile) + '</div></div>';
+        }).join('');
+        document.getElementById('view-timeline').innerHTML =
+            '<div class="tl-hint">Swipe sideways to see every trip →</div>' +
+            '<div class="tl-scroll"><div class="hline" style="--n:' + trips.length + '">' + cols + '</div></div>';
     }
-
     /* ===================== Map ===================== */
     let map = null;
 
