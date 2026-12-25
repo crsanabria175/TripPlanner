@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>2021 Washington, D.C. Trip</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+
+        :root {
+            --primary: #1a3a5c;
+            --primary-light: #2c5f8a;
+            --accent: #c8102e;
+            --accent-light: #ff6b6b;
+            --gold: #b4975a;
+            --bg: #f5f5f0;
+            --card-bg: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #666;
+            --highlight-bg: #fff8e1;
+            --highlight-border: #ffc107;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'%3E%3Cpath d='M50 2 L52 8 H58 L53 12 L55 18 L50 14 L45 18 L47 12 L42 8 H48 Z' fill='rgba(255,255,255,0.05)'/%3E%3C/svg%3E") repeat;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+            position: relative;
+        }
+
+        .header .hotel-info {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .current-time {
+            text-align: center;
+            padding: 0.5rem;
+            background: var(--highlight-bg);
+            border-bottom: 2px solid var(--highlight-border);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .current-time strong { color: var(--primary); }
+
+        .tabs {
+            display: flex;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.9rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover { background: #f8f8f8; color: var(--primary); }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--accent);
+            background: #fafafa;
+        }
+
+        .tab .tab-date {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .tab-content { display: none; padding: 1rem; max-width: 800px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+
+        .event-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1rem 1rem 1rem 1.2rem;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-light);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .event-card.highlight {
+            border-left-color: var(--highlight-border);
+            background: var(--highlight-bg);
+            box-shadow: 0 0 0 2px var(--highlight-border), var(--shadow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 2px var(--highlight-border), var(--shadow); }
+            50% { box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.3), var(--shadow); }
+        }
+
+        .event-card.highlight::before {
+            content: '📍 HAPPENING NOW';
+            position: absolute;
+            top: -10px;
+            right: 12px;
+            background: var(--highlight-border);
+            color: #333;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .event-time {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .event-details {
+            font-size: 0.88rem;
+            color: var(--text-light);
+        }
+
+        .event-details ul {
+            margin: 0.4rem 0 0 1.2rem;
+            padding: 0;
+        }
+
+        .event-details li { margin-bottom: 0.2rem; }
+
+        .section-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1.2rem 0 0.6rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .note-card {
+            background: #e8f4fd;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #2196f3;
+            font-size: 0.88rem;
+        }
+
+        .note-card.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .note-card.important {
+            background: #fce4ec;
+            border-left-color: var(--accent);
+        }
+
+        .note-card strong { color: var(--primary); }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .option-item {
+            background: #f0f4f8;
+            padding: 0.5rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .option-item .emoji { font-size: 1rem; }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.4rem; }
+            .tab { font-size: 0.75rem; padding: 0.7rem 0.3rem; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+        .back-link { position: absolute; top: 0.6rem; left: 0.8rem; z-index: 2; color: #fff; opacity: 0.85; font-size: 0.8rem; text-decoration: none; }
+        .back-link:hover { opacity: 1; text-decoration: underline; }
+        /* Overview */
+        .panel { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 1rem; margin-bottom: 0.75rem; }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+        .stat { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 0.7rem 0.5rem; text-align: center; border-top: 3px solid var(--gold); }
+        .stat-num { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.72rem; color: var(--text-light); }
+        .map-panel { padding: 0.75rem; }
+        #map { height: 460px; border-radius: 10px; background: #e8eef3; position: relative; z-index: 1; }
+        .map-msg { padding: 1rem; color: var(--text-light); font-size: 0.88rem; }
+        .map-legend { font-size: 0.78rem; color: var(--text-light); margin-top: 0.5rem; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+        .chip { border: 2px solid var(--chip, #999); background: white; color: var(--chip, #333); font-weight: 700; font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer; font-family: inherit; }
+        .chip.active { background: var(--chip, #333); color: white; }
+        .pin { font-size: 1.4rem; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+        .day-list { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 0.8rem 1rem; margin-bottom: 0.6rem; border-left: 4px solid var(--c, #999); }
+        .day-list h3 { font-size: 0.98rem; color: var(--primary); display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+        .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
+        .day-list h3 a:hover { text-decoration: underline; }
+        .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
+        .day-list ul.stop-lines { list-style: none; margin: 0.4rem 0 0 0; padding: 0; font-size: 0.86rem; color: var(--text); }
+        .day-list li { margin-bottom: 0.2rem; }
+        .day-list li strong { color: var(--primary); }
+        .day-list li span { color: var(--text-light); }
+        @media (max-width: 600px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            #map { height: 340px; }
+        }    
+        /* 2021 DC page */
+        .event-meta { font-size: 0.82rem; color: var(--text-light); margin-top: 0.2rem; }
+        .event-meta a { color: var(--primary-light); font-weight: 600; text-decoration: none; }
+        .event-meta a:hover { text-decoration: underline; }
+        .footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.75rem; }
+        .panel h3 { font-size: 1rem; color: var(--primary); margin-bottom: 0.3rem; }
+        .hint { font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.6rem; }
+        .stops { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+        .stops li { padding: 0.45rem 0; border-top: 1px solid #eceff3; font-size: 0.92rem; color: var(--primary); }
+        .stops li:first-child { border-top: none; }
+        .rental-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; border-top: 1px solid #eceff3; font-size: 0.9rem; }
+        .rental-row.total { font-weight: 700; color: var(--primary); border-top: 2px solid var(--gold); margin-top: 0.2rem; padding-top: 0.5rem; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a class="back-link" href="../">← All trips</a>
+    <h1>🏛️ Washington, D.C. — 2021</h1>
+    <div class="subtitle">October 15 – 17, 2021</div>
+    <div class="hotel-info">🏨 Holiday Inn Express &amp; Suites · Culpeper, VA</div>
+</div>
+
+<div class="tabs">
+    <button class="tab active" onclick="showTab('overview')" id="tab-overview">Overview<span class="tab-date">Map</span></button>
+    <button class="tab" onclick="showTab('fri')" id="tab-fri">Friday<span class="tab-date">Oct 15</span></button>
+    <button class="tab" onclick="showTab('sat')" id="tab-sat">Saturday<span class="tab-date">Oct 16</span></button>
+    <button class="tab" onclick="showTab('sun')" id="tab-sun">Sunday<span class="tab-date">Oct 17</span></button>
+</div>
+
+<!-- ==================== OVERVIEW ==================== -->
+<div class="tab-content active" id="content-overview">
+
+    <div class="section-header">🗺️ Trip Overview</div>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="panel">
+        <h3>🚗 Rental car: $403.14</h3>
+        <div class="hint">Four days, Wed Oct 13 – Sun Oct 17. Insurance and extra coverage were declined.</div>
+        <div class="rental-row"><span>Rental, 4 days at $83.99 a day</span><span>$335.96</span></div>
+        <div class="rental-row"><span>10% discount</span><span>−$33.60</span></div>
+        <div class="rental-row"><span>Concession fee recovery</span><span>$33.59</span></div>
+        <div class="rental-row"><span>Tax</span><span>$67.19</span></div>
+        <div class="rental-row total"><span>Total</span><span>$403.14</span></div>
+    </div>
+
+    <div class="panel map-panel">
+        <div class="chip-row" id="mapChips"></div>
+        <div id="map"><div class="map-msg">Loading map…</div></div>
+        <div class="map-legend">🏨 Hotel · ● Stop (colored by day). Dashed lines are straight-line guides until the road route loads.</div>
+    </div>
+
+    <div id="stopLists"></div>
+</div>
+
+<!-- ==================== FRIDAY ==================== -->
+<div class="tab-content" id="content-fri">
+
+    <div class="note-card">
+        <strong>🚗 Before the trip:</strong> The rental car was picked up on Wednesday, October 13.
+    </div>
+
+    <div class="section-header">🏛️ Friday, October 15 — Washington, D.C.</div>
+
+    <div class="event-card">
+        <div class="event-time">9:45 AM – 4:00 PM</div>
+        <div class="event-title">The monuments and the government buildings</div>
+        <ul class="stops">
+            <li><strong>Thomas Jefferson Memorial</strong><div class="event-meta">📍 16 E Basin Dr SW, Washington, DC 20242 · <a href="https://www.google.com/maps/search/?api=1&query=16%20E%20Basin%20Dr%20SW%2C%20Washington%2C%20DC%2020242" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>U.S. Capitol</strong><div class="event-meta">📍 First St SE, Washington, DC 20004 · <a href="https://www.google.com/maps/search/?api=1&query=U.S.%20Capitol%2C%20Washington%2C%20DC%2020004" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>U.S. Supreme Court</strong><div class="event-meta">📍 1 First St NE, Washington, DC 20543 · <a href="https://www.google.com/maps/search/?api=1&query=1%20First%20St%20NE%2C%20Washington%2C%20DC%2020543" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>U.S. Senate office buildings</strong><div class="event-meta">📍 Russell Senate Office Building, 2 Constitution Ave NE, Washington, DC 20002 · <a href="https://www.google.com/maps/search/?api=1&query=Russell%20Senate%20Office%20Building%2C%202%20Constitution%20Ave%20NE%2C%20Washington%2C%20DC%2020002" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>Vietnam Veterans Memorial</strong><div class="event-meta">📍 5 Henry Bacon Dr NW, Washington, DC 20245 · <a href="https://www.google.com/maps/search/?api=1&query=5%20Henry%20Bacon%20Dr%20NW%2C%20Washington%2C%20DC%2020245" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>Lincoln Memorial</strong><div class="event-meta">📍 2 Lincoln Memorial Cir NW, Washington, DC 20037 · <a href="https://www.google.com/maps/search/?api=1&query=2%20Lincoln%20Memorial%20Cir%20NW%2C%20Washington%2C%20DC%2020037" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>National WWII Memorial</strong><div class="event-meta">📍 1750 Independence Ave SW, Washington, DC 20024 · <a href="https://www.google.com/maps/search/?api=1&query=1750%20Independence%20Ave%20SW%2C%20Washington%2C%20DC%2020024" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>Federal Reserve</strong><div class="event-meta">📍 Eccles Building, 20th St &amp; Constitution Ave NW, Washington, DC 20551 · <a href="https://www.google.com/maps/search/?api=1&query=Marriner%20S.%20Eccles%20Federal%20Reserve%20Board%20Building%2C%20Washington%2C%20DC" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>U.S. Department of the Treasury</strong><div class="event-meta">📍 1500 Pennsylvania Ave NW, Washington, DC 20220 · <a href="https://www.google.com/maps/search/?api=1&query=1500%20Pennsylvania%20Ave%20NW%2C%20Washington%2C%20DC%2020220" target="_blank" rel="noopener">Map</a></div></li>
+            <li><strong>The White House</strong><div class="event-meta">📍 1600 Pennsylvania Ave NW, Washington, DC 20500 · <a href="https://www.google.com/maps/search/?api=1&query=1600%20Pennsylvania%20Ave%20NW%2C%20Washington%2C%20DC%2020500" target="_blank" rel="noopener">Map</a></div></li>
+        </ul>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">6:00 PM</div>
+        <div class="event-title">🍽️ Dinner &amp; night life in Culpeper, VA</div>
+        <div class="event-details">Back at the hotel afterward.</div>
+    </div>
+
+    <div class="note-card">
+        <strong>🏨 Staying at:</strong> Holiday Inn Express &amp; Suites Culpeper, 787 Madison Rd, Culpeper, VA 22701 ·
+        <a href="https://www.google.com/maps/search/?api=1&query=787%20Madison%20Rd%2C%20Culpeper%2C%20VA%2022701" target="_blank" rel="noopener">Map</a>
+    </div>
+</div>
+
+<!-- ==================== SATURDAY ==================== -->
+<div class="tab-content" id="content-sat">
+
+    <div class="section-header">💒 Saturday, October 16 — Culpeper &amp; the Wedding</div>
+
+    <div class="event-card">
+        <div class="event-time">Morning</div>
+        <div class="event-title">🗺️ Explore Culpeper, VA</div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">3:30 PM</div>
+        <div class="event-title">💒 Wedding at Rose River Farm</div>
+        <div class="event-meta">📍 3095 Old Blue Ridge Tpke, Madison, VA 22727 · <a href="https://www.google.com/maps/search/?api=1&query=3095%20Old%20Blue%20Ridge%20Tpke%2C%20Madison%2C%20VA%2022727" target="_blank" rel="noopener">Map</a></div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">11:00 PM</div>
+        <div class="event-title">🌙 Night life in Culpeper, VA</div>
+    </div>
+</div>
+
+<!-- ==================== SUNDAY ==================== -->
+<div class="tab-content" id="content-sun">
+
+    <div class="section-header">🏠 Sunday, October 17 — Heading Home</div>
+
+    <div class="event-card">
+        <div class="event-time">Morning</div>
+        <div class="event-title">🍳 Breakfast in Culpeper, VA</div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">After breakfast</div>
+        <div class="event-title">🚗 Return home</div>
+    </div>
+</div>
+
+<div class="footer">
+    🏛️ Washington, D.C. Trip 2021 · A record of the trip
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    function showTab(day) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-' + day).classList.add('active');
+        document.getElementById('content-' + day).classList.add('active');
+        if (day === 'overview') onOverviewShown();
+    }
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    /* ===================== Trip data ===================== */
+    const ROUTE_KEY = 'tripPlannerDC2021Routes';
+    const STATS = [
+        ['3 days', 'October 15 – 17, 2021'],
+        ['1 hotel', 'Culpeper, VA'],
+        ['@stops', 'Stops'],
+        ['$403.14', 'Rental car, 4 days']
+    ];
+    const PLACES = {
+        hotel:     { name: 'Holiday Inn Express & Suites Culpeper', addr: '787 Madison Rd, Culpeper, VA 22701', lat: 38.4556, lon: -78.0189, kind: 'lodging', icon: '🏨' },
+        jefferson: { name: 'Thomas Jefferson Memorial', addr: '16 E Basin Dr SW, Washington, DC 20242', lat: 38.8814, lon: -77.0365 },
+        capitol:   { name: 'U.S. Capitol', addr: 'First St SE, Washington, DC 20004', lat: 38.8899, lon: -77.0091 },
+        scotus:    { name: 'U.S. Supreme Court', addr: '1 First St NE, Washington, DC 20543', lat: 38.8906, lon: -77.0044 },
+        senate:    { name: 'U.S. Senate office buildings', addr: 'Russell Senate Office Building, 2 Constitution Ave NE, Washington, DC 20002', lat: 38.8928, lon: -77.0063 },
+        vietnam:   { name: 'Vietnam Veterans Memorial', addr: '5 Henry Bacon Dr NW, Washington, DC 20245', lat: 38.8914, lon: -77.0477 },
+        lincoln:   { name: 'Lincoln Memorial', addr: '2 Lincoln Memorial Cir NW, Washington, DC 20037', lat: 38.8893, lon: -77.0502 },
+        wwii:      { name: 'National WWII Memorial', addr: '1750 Independence Ave SW, Washington, DC 20024', lat: 38.8894, lon: -77.0405 },
+        fed:       { name: 'Federal Reserve (Eccles Building)', addr: '20th St & Constitution Ave NW, Washington, DC 20551', lat: 38.8931, lon: -77.0458 },
+        treasury:  { name: 'U.S. Department of the Treasury', addr: '1500 Pennsylvania Ave NW, Washington, DC 20220', lat: 38.8984, lon: -77.0339 },
+        whitehouse:{ name: 'The White House', addr: '1600 Pennsylvania Ave NW, Washington, DC 20500', lat: 38.8977, lon: -77.0365 },
+        culpeper:  { name: 'Downtown Culpeper, VA', lat: 38.4716, lon: -77.9975 },
+        rose:      { name: 'Rose River Farm (wedding)', addr: '3095 Old Blue Ridge Tpke, Madison, VA 22727', lat: 38.4857, lon: -78.3231 }
+    };
+    const MAP_DAYS = [
+        { id: 'fri', label: 'Fri, Oct 15', short: 'Fri', color: '#c8102e', stops: [
+            { p: 'jefferson', t: '9:45 AM–4:00 PM' }, { p: 'capitol', t: '' }, { p: 'scotus', t: '' }, { p: 'senate', t: '' },
+            { p: 'vietnam', t: '' }, { p: 'lincoln', t: '' }, { p: 'wwii', t: '' }, { p: 'fed', t: '' },
+            { p: 'treasury', t: '' }, { p: 'whitehouse', t: '' }, { p: 'culpeper', t: '6:00 PM' } ] },
+        { id: 'sat', label: 'Sat, Oct 16', short: 'Sat', color: '#1565c0', stops: [
+            { p: 'culpeper', t: 'Morning' }, { p: 'rose', t: '3:30 PM' }, { p: 'culpeper', t: '11:00 PM' } ] },
+        { id: 'sun', label: 'Sun, Oct 17', short: 'Sun', color: '#2e7d32', stops: [
+            { p: 'culpeper', t: 'Breakfast, then home' } ] }
+    ];
+
+    /* ===================== Overview map ===================== */
+    function mapsLink(addr) {
+        return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr);
+    }
+
+    let map = null;
+    let mapFilter = 'all';
+    const mapMarkers = [];   // { marker, days:[ids] }
+    const mapLines = {};     // dayId -> polyline
+
+    function placeVisits(pid) {
+        const out = [];
+        MAP_DAYS.forEach(d => d.stops.forEach(s => { if (s.p === pid && s.t !== 'Start') out.push({ day: d, t: s.t }); }));
+        return out;
+    }
+
+    // A stop with a time reads "time · place". A stop with a note reads "place · note".
+    function stopLine(s) {
+        const name = esc(PLACES[s.p].name);
+        return /^[~\d]/.test(s.t)
+            ? '<li><strong>' + esc(s.t) + '</strong> <span>·</span> ' + name + '</li>'
+            : (s.t ? '<li>' + name + ' <span>· ' + esc(s.t) + '</span></li>' : '<li>' + name + '</li>');
+    }
+
+    function renderOverview() {
+        const stops = Object.values(PLACES).filter(p => p.kind !== 'lodging').length;
+        document.getElementById('statGrid').innerHTML = STATS.map(s =>
+            '<div class="stat"><div class="stat-num">' + esc(s[0].replace('@stops', stops)) + '</div><div class="stat-label">' + esc(s[1]) + '</div></div>').join('');
+
+        const chips = document.getElementById('mapChips');
+        chips.innerHTML = '<button class="chip active" data-f="all" style="--chip:#1a3a5c">All days</button>' +
+            MAP_DAYS.map(d => '<button class="chip" data-f="' + d.id + '" style="--chip:' + d.color + '">' + d.short + '</button>').join('');
+        chips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setMapFilter(c.dataset.f)));
+
+        document.getElementById('stopLists').innerHTML = MAP_DAYS.map(d =>
+            '<div class="day-list" style="--c:' + d.color + '">' +
+            '<h3><a onclick="showTab(\'' + d.id + '\')">' + d.label + ' →</a><span class="day-miles" id="miles-' + d.id + '"></span></h3>' +
+            '<ul class="stop-lines">' + d.stops.map(stopLine).join('') + '</ul></div>').join('');
+    }
+
+    function initMap() {
+        const box = document.getElementById('map');
+        if (map) return;
+        if (typeof L === 'undefined') {
+            box.innerHTML = '<div class="map-msg">The map could not load. It needs an internet connection. The day-by-day lists below still work.</div>';
+            return;
+        }
+        box.innerHTML = '';
+        map = L.map('map', { scrollWheelZoom: false });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors'
+        }).addTo(map);
+
+        Object.keys(PLACES).forEach(pid => {
+            const pl = PLACES[pid];
+            const visits = placeVisits(pid);
+            const days = Array.from(new Set(MAP_DAYS.filter(d => d.stops.some(s => s.p === pid)).map(d => d.id)));
+            let marker;
+            if (pl.kind === 'lodging') {
+                marker = L.marker([pl.lat, pl.lon], {
+                    icon: L.divIcon({ className: '', html: '<div class="pin">' + pl.icon + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] })
+                });
+            } else {
+                const first = MAP_DAYS.find(d => d.id === days[0]);
+                marker = L.circleMarker([pl.lat, pl.lon], { radius: 9, color: '#fff', weight: 2, fillColor: first.color, fillOpacity: 0.95 });
+            }
+            const visitHtml = visits.map(v => esc(v.day.label) + (v.t ? ' · ' + esc(v.t) : '')).join('<br>');
+            marker.bindPopup('<strong>' + esc(pl.name) + '</strong>' + (pl.addr ? '<br>' + esc(pl.addr) : '') +
+                (visitHtml ? '<br><br>' + visitHtml : '') +
+                (pl.addr ? '<br><a href="' + mapsLink(pl.addr) + '" target="_blank" rel="noopener">Directions</a>' : ''));
+            marker.addTo(map);
+            mapMarkers.push({ marker, days });
+        });
+
+        MAP_DAYS.forEach(d => {
+            const pts = d.stops.map(s => [PLACES[s.p].lat, PLACES[s.p].lon]);
+            mapLines[d.id] = L.polyline(pts, { color: d.color, weight: 4, opacity: 0.85, dashArray: '6 8' }).addTo(map);
+        });
+
+        setMapFilter('all');
+        loadRoutes();
+    }
+
+    function setMapFilter(f) {
+        mapFilter = f;
+        document.querySelectorAll('#mapChips .chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+        if (!map) return;
+
+        const bounds = [];
+        mapMarkers.forEach(m => {
+            const show = f === 'all' || m.days.includes(f);
+            if (show) { m.marker.addTo(map); bounds.push(m.marker.getLatLng()); } else { map.removeLayer(m.marker); }
+        });
+        MAP_DAYS.forEach(d => {
+            const show = f === 'all' || d.id === f;
+            if (show) mapLines[d.id].addTo(map); else map.removeLayer(mapLines[d.id]);
+        });
+        if (bounds.length) map.fitBounds(L.latLngBounds(bounds), { padding: [30, 30], maxZoom: 15 });
+    }
+
+    async function loadRoutes() {
+        let cache = {};
+        try { cache = JSON.parse(localStorage.getItem(ROUTE_KEY)) || {}; } catch (e) { cache = {}; }
+        let dirty = false;
+
+        for (const d of MAP_DAYS) {
+            if (d.stops.length < 2) continue;
+            const pts = d.stops.map(s => PLACES[s.p]);
+            const key = d.id + ':' + d.stops.map(s => s.p).join('>');
+            let route = cache[key];
+            if (!route) {
+                try {
+                    const coords = pts.map(p => p.lon + ',' + p.lat).join(';');
+                    const res = await fetch('https://router.project-osrm.org/route/v1/driving/' + coords + '?overview=simplified&geometries=geojson');
+                    if (!res.ok) throw new Error('route failed');
+                    const data = await res.json();
+                    if (data.code !== 'Ok') throw new Error('no route');
+                    route = {
+                        pts: data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]),
+                        miles: Math.round(data.routes[0].distance / 1609.344)
+                    };
+                    cache[key] = route;
+                    dirty = true;
+                } catch (e) {
+                    continue; // keep the dashed guide line
+                }
+            }
+            mapLines[d.id].setLatLngs(route.pts);
+            mapLines[d.id].setStyle({ dashArray: null });
+            const label = document.getElementById('miles-' + d.id);
+            if (label) label.textContent = '≈ ' + route.miles + ' mi by road';
+        }
+
+        if (dirty) { try { localStorage.setItem(ROUTE_KEY, JSON.stringify(cache)); } catch (e) { /* storage full */ } }
+    }
+
+    function onOverviewShown() {
+        initMap();
+        if (map) setTimeout(() => { map.invalidateSize(); setMapFilter(mapFilter); }, 50);
+    }
+
+
+    renderOverview();
+    onOverviewShown();
+</script>
+
+</body>
+</html>
