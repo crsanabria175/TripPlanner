@@ -272,7 +272,9 @@
         .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
         .day-list h3 a:hover { text-decoration: underline; }
         .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
-        .day-list ol { margin: 0.4rem 0 0 1.3rem; font-size: 0.86rem; color: var(--text); }
+        .day-list ul.stop-lines { list-style: none; margin: 0.4rem 0 0 0; padding: 0; font-size: 0.86rem; color: var(--text); }
+        .day-list li { margin-bottom: 0.2rem; }
+        .day-list li strong { color: var(--primary); }
         .day-list li span { color: var(--text-light); }
         @media (max-width: 600px) {
             .stat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -712,6 +714,7 @@
     const PLACES = {
         cabin:    { name: "Cooper's Cove cabin", addr: '2334 Coopers Hawk Way, Sevierville, TN 37876', lat: 35.7630, lon: -83.6465, kind: 'lodging', icon: '🏡' },
         island:   { name: 'The Island at Pigeon Forge', addr: '131 The Island Dr, Pigeon Forge, TN 37863', lat: 35.8035, lon: -83.5720 },
+        dicks:    { name: "Dick's Last Resort", addr: '131 The Island Dr, Pigeon Forge, TN 37863', lat: 35.8033, lon: -83.5718 },
         titanic:  { name: 'Titanic Museum Attraction', addr: '2134 Parkway, Pigeon Forge, TN 37863', lat: 35.8206, lon: -83.5789 },
         wax:      { name: 'Hollywood Wax Museum', addr: '106 Showplace Blvd, Pigeon Forge, TN 37863', lat: 35.8152, lon: -83.5775 },
         bion:     { name: "Ripley's Believe It or Not!", addr: '800 Parkway, Gatlinburg, TN 37738', lat: 35.7113, lon: -83.5184 },
@@ -727,13 +730,13 @@
         { id: 'sat', label: 'Sat, Feb 14', short: 'Sat', color: '#1565c0', stops: [
             { p: 'cabin', t: 'Start' }, { p: 'titanic', t: '1:30 PM' }, { p: 'wax', t: '6:45–7:45 PM' } ] },
         { id: 'sun', label: 'Sun, Feb 15', short: 'Sun', color: '#2e7d32', stops: [
-            { p: 'cabin', t: 'Start' }, { p: 'bion', t: '10:30 AM–12:15 PM' }, { p: 'smith', t: '12:30 PM lunch' },
+            { p: 'cabin', t: 'Start' }, { p: 'bion', t: '10:30 AM–12:15 PM' }, { p: 'smith', t: '12:30 PM' },
             { p: 'aquarium', t: '1:15–3:30 PM' } ] },
         { id: 'mon', label: 'Mon, Feb 16', short: 'Mon', color: '#ef6c00', stops: [
             { p: 'cabin', t: 'Start' }, { p: 'zoo', t: '10:30–11:45 AM' }, { p: 'golf', t: '3:00–4:00 PM' } ] },
         { id: 'tue', label: 'Tue, Feb 17', short: 'Tue', color: '#6a1b9a', stops: [
             { p: 'cabin', t: 'Start' }, { p: 'park', t: '10:30 AM–3:30 PM' },
-            { p: 'island', t: "3:45 PM dinner at Dick's Last Resort, then The Island until 10 PM" } ] },
+            { p: 'dicks', t: '3:45–5:00 PM' }, { p: 'island', t: '5:00–10:00 PM' } ] },
         { id: 'wed', label: 'Wed, Feb 18', short: 'Wed', color: '#00838f', stops: [
             { p: 'cabin', t: 'Depart 10:00 AM, home about 11:00 PM' } ] }
     ];
@@ -754,6 +757,14 @@
         return out;
     }
 
+    // A stop with a time reads "time · place". A stop with a note reads "place · note".
+    function stopLine(s) {
+        const name = esc(PLACES[s.p].name);
+        return /^[~\d]/.test(s.t)
+            ? '<li><strong>' + esc(s.t) + '</strong> <span>·</span> ' + name + '</li>'
+            : '<li>' + name + ' <span>· ' + esc(s.t) + '</span></li>';
+    }
+
     function renderOverview() {
         const stops = Object.values(PLACES).filter(p => p.kind !== 'lodging').length;
         document.getElementById('statGrid').innerHTML = STATS.map(s =>
@@ -767,7 +778,7 @@
         document.getElementById('stopLists').innerHTML = MAP_DAYS.map(d =>
             '<div class="day-list" style="--c:' + d.color + '">' +
             '<h3><a onclick="showTab(\'' + d.id + '\')">' + d.label + ' →</a><span class="day-miles" id="miles-' + d.id + '"></span></h3>' +
-            '<ol>' + d.stops.map(s => '<li>' + esc(PLACES[s.p].name) + ' <span>· ' + esc(s.t) + '</span></li>').join('') + '</ol></div>').join('');
+            '<ul class="stop-lines">' + d.stops.map(stopLine).join('') + '</ul></div>').join('');
     }
 
     function initMap() {

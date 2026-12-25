@@ -271,7 +271,9 @@
         .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
         .day-list h3 a:hover { text-decoration: underline; }
         .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
-        .day-list ol { margin: 0.4rem 0 0 1.3rem; font-size: 0.86rem; color: var(--text); }
+        .day-list ul.stop-lines { list-style: none; margin: 0.4rem 0 0 0; padding: 0; font-size: 0.86rem; color: var(--text); }
+        .day-list li { margin-bottom: 0.2rem; }
+        .day-list li strong { color: var(--primary); }
         .day-list li span { color: var(--text-light); }
         @media (max-width: 600px) {
             .stat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -705,18 +707,18 @@
     const MAP_DAYS = [
         { id: 'wed', label: 'Wed, Apr 29', short: 'Wed', color: '#2e7d32', stops: [
             { p: 'arlington', t: '1:00–3:00 PM' }, { p: 'iwo', t: 'After Arlington' },
-            { p: 'fashion', t: '6:30–8:30 PM dinner' }, { p: 'hyatt', t: 'Arrive after dinner' } ] },
+            { p: 'fashion', t: '6:30–8:30 PM' }, { p: 'hyatt', t: 'Arrive after dinner' } ] },
         { id: 'thu', label: 'Thu, Apr 30', short: 'Thu', color: '#ef6c00', stops: [
-            { p: 'hyatt', t: 'Start' }, { p: 'lincoln', t: 'Drop-off 8:30 AM' }, { p: 'vietnam', t: '8:45–10:00 AM memorial walk' },
-            { p: 'korean', t: 'Memorial walk' }, { p: 'wwii', t: 'Memorial walk' }, { p: 'wmon', t: 'Seen on the walk' },
-            { p: 'mall', t: '10:00 AM–5:30 PM museums, lunch on your own' }, { p: 'reagan', t: '5:30–7:30 PM dinner' },
+            { p: 'hyatt', t: 'Start' }, { p: 'lincoln', t: '8:30 AM drop-off' }, { p: 'vietnam', t: '8:45–10:00 AM' },
+            { p: 'korean', t: '8:45–10:00 AM' }, { p: 'wwii', t: '8:45–10:00 AM' }, { p: 'wmon', t: '8:45–10:00 AM' },
+            { p: 'mall', t: '10:00 AM–5:30 PM' }, { p: 'reagan', t: '5:30–7:30 PM' },
             { p: 'whvc', t: '7:30 PM' }, { p: 'jefferson', t: 'Night tour by bus' }, { p: 'fdr', t: 'Night tour' },
             { p: 'mlk', t: 'Night tour' }, { p: 'hyatt', t: 'Late return to the hotel' } ] },
         { id: 'fri', label: 'Fri, May 1', short: 'Fri', color: '#6a1b9a', stops: [
-            { p: 'hyatt', t: 'Start' }, { p: 'capitol', t: 'Group picture ~8:30 AM' }, { p: 'loc', t: 'East National Mall walk' },
+            { p: 'hyatt', t: 'Start' }, { p: 'capitol', t: '8:30 AM' }, { p: 'loc', t: 'East National Mall walk' },
             { p: 'scotus', t: 'East National Mall walk' }, { p: 'archives', t: 'East National Mall walk' },
             { p: 'botanic', t: 'East National Mall walk' }, { p: 'nmai', t: 'East National Mall walk' },
-            { p: 'union', t: '11:00 AM lunch, depart for home 12:30 PM' } ] }
+            { p: 'union', t: '11:00 AM–12:30 PM' } ] }
     ];
     /* ===================== Overview map ===================== */
     function esc(s) {
@@ -738,6 +740,14 @@
         return out;
     }
 
+    // A stop with a time reads "time · place". A stop with a note reads "place · note".
+    function stopLine(s) {
+        const name = esc(PLACES[s.p].name);
+        return /^[~\d]/.test(s.t)
+            ? '<li><strong>' + esc(s.t) + '</strong> <span>·</span> ' + name + '</li>'
+            : '<li>' + name + ' <span>· ' + esc(s.t) + '</span></li>';
+    }
+
     function renderOverview() {
         const stops = Object.values(PLACES).filter(p => p.kind !== 'lodging').length;
         document.getElementById('statGrid').innerHTML = STATS.map(s =>
@@ -751,7 +761,7 @@
         document.getElementById('stopLists').innerHTML = MAP_DAYS.map(d =>
             '<div class="day-list" style="--c:' + d.color + '">' +
             '<h3><a onclick="showTab(\'' + d.id + '\')">' + d.label + ' →</a><span class="day-miles" id="miles-' + d.id + '"></span></h3>' +
-            '<ol>' + d.stops.map(s => '<li>' + esc(PLACES[s.p].name) + ' <span>· ' + esc(s.t) + '</span></li>').join('') + '</ol></div>').join('');
+            '<ul class="stop-lines">' + d.stops.map(stopLine).join('') + '</ul></div>').join('');
     }
 
     function initMap() {

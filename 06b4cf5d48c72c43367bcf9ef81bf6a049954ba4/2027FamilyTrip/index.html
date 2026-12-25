@@ -305,7 +305,9 @@
         .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
         .day-list h3 a:hover { text-decoration: underline; }
         .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
-        .day-list ol { margin: 0.4rem 0 0 1.3rem; font-size: 0.86rem; color: var(--text); }
+        .day-list ul.stop-lines { list-style: none; margin: 0.4rem 0 0 0; padding: 0; font-size: 0.86rem; color: var(--text); }
+        .day-list li { margin-bottom: 0.2rem; }
+        .day-list li strong { color: var(--primary); }
         .day-list li span { color: var(--text-light); }
 
         .footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.75rem; }
@@ -853,7 +855,7 @@
             { p: 'lzoo', t: '1:45–5:30 PM' }, { p: 'lou', t: 'Dinner, then hotel' } ] },
         { id: 'wed', label: 'Wed, Mar 31', short: 'Wed', color: '#2e7d32', stops: [
             { p: 'lou', t: 'Check out 8:00 AM' }, { p: 'aviation', t: '11:00 AM–12:15 PM' },
-            { p: 'aquarium', t: '2:15–5:00 PM, then the Levee for dinner' }, { p: 'cin', t: 'Check in ~7:00 PM' } ] },
+            { p: 'aquarium', t: '2:15–5:00 PM' }, { p: 'cin', t: 'Check in ~7:00 PM' } ] },
         { id: 'thu', label: 'Thu, Apr 1', short: 'Thu', color: '#ef6c00', stops: [
             { p: 'cin', t: 'Start' }, { p: 'fire', t: '10:00–11:00 AM' }, { p: 'museum', t: '11:30 AM–12:30 PM' },
             { p: 'czoo', t: '1:30–5:00 PM' }, { p: 'cin', t: 'Dinner, then hotel' } ] },
@@ -876,6 +878,14 @@
         return out;
     }
 
+    // A stop with a time reads "time · place". A stop with a note reads "place · note".
+    function stopLine(s) {
+        const name = esc(PLACES[s.p].name);
+        return /^[~\d]/.test(s.t)
+            ? '<li><strong>' + esc(s.t) + '</strong> <span>·</span> ' + name + '</li>'
+            : '<li>' + name + ' <span>· ' + esc(s.t) + '</span></li>';
+    }
+
     function renderOverview() {
         // Chips
         const chips = document.getElementById('mapChips');
@@ -887,7 +897,7 @@
         document.getElementById('stopLists').innerHTML = MAP_DAYS.map(d =>
             '<div class="day-list" style="--c:' + d.color + '">' +
             '<h3><a onclick="showTab(\'' + d.id + '\')">' + d.label + ' →</a><span class="day-miles" id="miles-' + d.id + '"></span></h3>' +
-            '<ol>' + d.stops.map(s => '<li>' + esc(PLACES[s.p].name) + ' <span>· ' + esc(s.t) + '</span></li>').join('') + '</ol></div>').join('');
+            '<ul class="stop-lines">' + d.stops.map(stopLine).join('') + '</ul></div>').join('');
     }
 
     function initMap() {

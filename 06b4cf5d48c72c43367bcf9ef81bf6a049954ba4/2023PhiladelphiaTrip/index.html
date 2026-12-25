@@ -276,7 +276,9 @@
         .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
         .day-list h3 a:hover { text-decoration: underline; }
         .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
-        .day-list ol { margin: 0.4rem 0 0 1.3rem; font-size: 0.86rem; color: var(--text); }
+        .day-list ul.stop-lines { list-style: none; margin: 0.4rem 0 0 0; padding: 0; font-size: 0.86rem; color: var(--text); }
+        .day-list li { margin-bottom: 0.2rem; }
+        .day-list li strong { color: var(--primary); }
         .day-list li span { color: var(--text-light); }
         @media (max-width: 600px) {
             .stat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -474,7 +476,7 @@
             { p: 'lodging', t: 'Arrive 1:15 PM' }, { p: 'vf', t: '3:00 PM' } ] },
         { id: 'fri', label: 'Fri, Nov 3', short: 'Fri', color: '#1565c0', stops: [
             { p: 'lodging', t: 'Start' }, { p: 'indep', t: '9:00 AM' }, { p: 'batt', t: '11:30 AM' },
-            { p: 'betsy', t: '2:30 PM (lunch at 2:00)' }, { p: 'mint', t: '3:30 PM' }, { p: 'kop', t: '6:00 PM' },
+            { p: 'betsy', t: '2:30 PM' }, { p: 'mint', t: '3:30 PM' }, { p: 'kop', t: '6:00 PM' },
             { p: 'lodging', t: 'Back to the lodging' } ] },
         { id: 'sat', label: 'Sat, Nov 4', short: 'Sat', color: '#2e7d32', stops: [
             { p: 'lodging', t: 'Start' }, { p: 'aquarium', t: '9:30 AM' }, { p: 'amrev', t: '1:00 PM' },
@@ -502,6 +504,14 @@
         return out;
     }
 
+    // A stop with a time reads "time · place". A stop with a note reads "place · note".
+    function stopLine(s) {
+        const name = esc(PLACES[s.p].name);
+        return /^[~\d]/.test(s.t)
+            ? '<li><strong>' + esc(s.t) + '</strong> <span>·</span> ' + name + '</li>'
+            : '<li>' + name + ' <span>· ' + esc(s.t) + '</span></li>';
+    }
+
     function renderOverview() {
         const stops = Object.values(PLACES).filter(p => p.kind !== 'lodging').length;
         document.getElementById('statGrid').innerHTML = STATS.map(s =>
@@ -515,7 +525,7 @@
         document.getElementById('stopLists').innerHTML = MAP_DAYS.map(d =>
             '<div class="day-list" style="--c:' + d.color + '">' +
             '<h3><a onclick="showTab(\'' + d.id + '\')">' + d.label + ' →</a><span class="day-miles" id="miles-' + d.id + '"></span></h3>' +
-            '<ol>' + d.stops.map(s => '<li>' + esc(PLACES[s.p].name) + ' <span>· ' + esc(s.t) + '</span></li>').join('') + '</ol></div>').join('');
+            '<ul class="stop-lines">' + d.stops.map(stopLine).join('') + '</ul></div>').join('');
     }
 
     function initMap() {
