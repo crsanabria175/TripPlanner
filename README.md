@@ -12,6 +12,7 @@ TripPlanner/
     ├── index.html                 # Home page that links to each trip
     ├── 2027FamilyTrip/index.html
     ├── 2026DCTrip/index.html
+    ├── 2026SmokyMountainsTrip/index.html
     └── 2023PhiladelphiaTrip/index.html
 ```
 
