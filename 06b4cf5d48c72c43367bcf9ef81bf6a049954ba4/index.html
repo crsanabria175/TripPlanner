@@ -6,10 +6,12 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Trip Planner</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧳</text></svg>">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <style>
         :root {
             --primary: #1a3a5c;
             --primary-light: #2c5f8a;
+            --accent: #c8102e;
             --gold: #b4975a;
             --bg: #f5f5f0;
             --text: #2c2c2c;
@@ -39,21 +41,29 @@
         main { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 
         .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
             font-size: 1.1rem;
             font-weight: 700;
             color: var(--primary);
-            margin: 1rem 0 0.7rem;
+            margin: 1rem 0 0.8rem;
             padding-bottom: 0.4rem;
             border-bottom: 2px solid var(--gold);
         }
 
+        .section-title small { font-weight: 400; font-size: 0.8rem; color: var(--text-light); }
+
+        /* Trip cards */
         .trip {
             display: block;
+            position: relative;
             background: white;
             border-radius: 12px;
             box-shadow: var(--shadow);
             padding: 1rem 1.2rem;
-            margin-bottom: 0.8rem;
             border-left: 4px solid var(--primary-light);
             text-decoration: none;
             color: inherit;
@@ -61,13 +71,84 @@
         }
 
         .trip:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
-
-        .trip-dates { font-size: 0.8rem; font-weight: 700; color: #c8102e; text-transform: uppercase; letter-spacing: 0.5px; }
+        .trip-dates { font-size: 0.8rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
         .trip-title { font-size: 1.15rem; font-weight: 600; color: var(--primary); margin: 0.1rem 0; }
         .trip-desc { font-size: 0.88rem; color: var(--text-light); }
-        .trip-go { float: right; color: var(--primary-light); font-weight: 600; font-size: 0.85rem; margin-top: -2.6rem; }
+        .trip-go { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--primary-light); font-weight: 600; font-size: 0.85rem; }
+        .trip.upcoming { border-left-color: var(--gold); }
+
+        /* View toggle */
+        .view-toggle { display: inline-flex; border: 2px solid var(--primary-light); border-radius: 999px; overflow: hidden; background: white; }
+        .view-toggle button {
+            border: none;
+            background: white;
+            color: var(--primary-light);
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.3rem 0.9rem;
+            cursor: pointer;
+        }
+        .view-toggle button.active { background: var(--primary-light); color: white; }
+
+        /* Timeline */
+        .timeline { position: relative; margin-left: 0.6rem; padding-left: 1.6rem; border-left: 3px solid var(--gold); }
+        .tl-year {
+            display: inline-block;
+            position: relative;
+            margin: 0.4rem 0 0.7rem -2.65rem;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0.1rem 0.8rem;
+            border-radius: 999px;
+        }
+        .tl-item { position: relative; margin-bottom: 0.8rem; }
+        .tl-item::before {
+            content: '';
+            position: absolute;
+            left: -2.12rem;
+            top: 1.2rem;
+            width: 0.85rem;
+            height: 0.85rem;
+            border-radius: 50%;
+            background: var(--dot, var(--primary-light));
+            border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--dot, var(--primary-light));
+        }
+        .tl-item .trip { border-left-color: var(--dot, var(--primary-light)); }
+
+        /* Map */
+        #map { height: 440px; border-radius: 12px; background: #e8eef3; box-shadow: var(--shadow); position: relative; z-index: 1; }
+        .map-msg { padding: 1rem; color: var(--text-light); font-size: 0.88rem; }
+        .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.6rem; font-size: 0.8rem; color: var(--text-light); }
+        .legend span::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); margin-right: 0.3rem; vertical-align: middle; }
+        .trip-pin {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--c);
+            color: white;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .popup-trip { margin: 0.35rem 0 0; }
+        .popup-trip a { color: var(--primary-light); font-weight: 600; text-decoration: none; }
+        .popup-trip a:hover { text-decoration: underline; }
+        .popup-trip small { display: block; color: var(--text-light); }
 
         .footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.75rem; }
+
+        @media (max-width: 600px) {
+            #map { height: 340px; }
+            .trip-go { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -79,62 +160,154 @@
 
 <main>
     <div class="section-title">Upcoming</div>
+    <div id="upcoming"></div>
 
-    <a class="trip" href="2027FamilyTrip/">
-        <div class="trip-dates">March 29 – April 3, 2027</div>
-        <div class="trip-title">🚗 2027 Family Trip</div>
-        <div class="trip-desc">Louisville, Lexington, Cincinnati &amp; Dayton</div>
-        <span class="trip-go">Open →</span>
-    </a>
+    <div class="section-title">
+        <span>Past trips <small id="pastCount"></small></span>
+        <div class="view-toggle" role="group" aria-label="Past trips view">
+            <button type="button" id="btn-timeline" class="active">🕒 Timeline</button>
+            <button type="button" id="btn-map">🗺️ Map</button>
+        </div>
+    </div>
 
-    <div class="section-title">Past trips</div>
+    <div id="view-timeline"></div>
 
-    <a class="trip" href="2026DCTrip/">
-        <div class="trip-dates">April 29 – May 1, 2026</div>
-        <div class="trip-title">🏛️ 2026 Washington, D.C.</div>
-        <div class="trip-desc">8th grade class trip</div>
-        <span class="trip-go">Open →</span>
-    </a>
-
-    <a class="trip" href="2026SmokyMountainsTrip/">
-        <div class="trip-dates">February 13 – 18, 2026</div>
-        <div class="trip-title">🏔️ 2026 Smoky Mountains Trip</div>
-        <div class="trip-desc">Pigeon Forge, Gatlinburg &amp; Sevierville, TN</div>
-        <span class="trip-go">Open →</span>
-    </a>
-    <a class="trip" href="2024NYCTrip/">
-        <div class="trip-dates">November 24, 2024</div>
-        <div class="trip-title">🎄 2024 NYC Day Trip</div>
-        <div class="trip-desc">Rockettes Christmas Spectacular, Rockefeller Center &amp; Times Square</div>
-        <span class="trip-go">Open →</span>
-    </a>
-    <a class="trip" href="2023PhiladelphiaTrip/">
-        <div class="trip-dates">November 2 – 5, 2023</div>
-        <div class="trip-title">🔔 2023 Philadelphia Trip</div>
-        <div class="trip-desc">Valley Forge, Independence Hall, Camden &amp; more</div>
-        <span class="trip-go">Open →</span>
-    </a>
-    <a class="trip" href="2022NewPaltzTrip/">
-        <div class="trip-dates">September 23 – 25, 2022</div>
-        <div class="trip-title">🍎 2022 Weekend in New Paltz</div>
-        <div class="trip-desc">Angry Orchard, Mohonk Preserve &amp; Huguenot Street</div>
-        <span class="trip-go">Open →</span>
-    </a>
-    <a class="trip" href="2022BostonAquariumTrip/">
-        <div class="trip-dates">August 21, 2022</div>
-        <div class="trip-title">🐠 2022 Boston Aquarium Day Trip</div>
-        <div class="trip-desc">New England Aquarium, Boston, MA</div>
-        <span class="trip-go">Open →</span>
-    </a>
-    <a class="trip" href="2021DCTrip/">
-        <div class="trip-dates">October 15 – 17, 2021</div>
-        <div class="trip-title">🏛️ 2021 Washington, D.C.</div>
-        <div class="trip-desc">D.C. monuments &amp; Culpeper, VA</div>
-        <span class="trip-go">Open →</span>
-    </a>
+    <div id="view-map" hidden>
+        <div id="map"><div class="map-msg">Loading map…</div></div>
+        <div class="legend" id="legend"></div>
+    </div>
 </main>
 
 <div class="footer">Trip Planner</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    /* ===================== Trips ===================== */
+    const UPCOMING = { href: '2027FamilyTrip/', dates: 'March 29 – April 3, 2027', icon: '🚗', title: '2027 Family Trip', desc: 'Louisville, Lexington, Cincinnati & Dayton' };
+
+    // Where each past trip went. Pins mark the destination only.
+    const PLACES = {
+        dc:       { name: 'Washington, D.C.',              lat: 38.9072, lon: -77.0369 },
+        smokies:  { name: 'Pigeon Forge & Gatlinburg, TN', lat: 35.7900, lon: -83.5500 },
+        nyc:      { name: 'New York City',                 lat: 40.7580, lon: -73.9855 },
+        philly:   { name: 'Philadelphia, PA',              lat: 39.9526, lon: -75.1652 },
+        newpaltz: { name: 'New Paltz, NY',                 lat: 41.7476, lon: -74.0868 },
+        boston:   { name: 'Boston, MA',                    lat: 42.3601, lon: -71.0589 }
+    };
+
+    // Newest first.
+    const PAST = [
+        { year: 2026, place: 'dc',       href: '2026DCTrip/',              dates: 'April 29 – May 1, 2026',   icon: '🏛️', title: '2026 Washington, D.C.',        desc: '8th grade class trip' },
+        { year: 2026, place: 'smokies',  href: '2026SmokyMountainsTrip/',  dates: 'February 13 – 18, 2026',   icon: '🏔️', title: '2026 Smoky Mountains Trip',    desc: 'Pigeon Forge, Gatlinburg & Sevierville, TN' },
+        { year: 2024, place: 'nyc',      href: '2024NYCTrip/',             dates: 'November 24, 2024',        icon: '🎄', title: '2024 NYC Day Trip',            desc: 'Rockettes Christmas Spectacular, Rockefeller Center & Times Square' },
+        { year: 2023, place: 'philly',   href: '2023PhiladelphiaTrip/',    dates: 'November 2 – 5, 2023',     icon: '🔔', title: '2023 Philadelphia Trip',       desc: 'Valley Forge, Independence Hall, Camden & more' },
+        { year: 2022, place: 'newpaltz', href: '2022NewPaltzTrip/',        dates: 'September 23 – 25, 2022',  icon: '🍎', title: '2022 Weekend in New Paltz',    desc: 'Angry Orchard, Mohonk Preserve & Huguenot Street' },
+        { year: 2022, place: 'boston',   href: '2022BostonAquariumTrip/',  dates: 'August 21, 2022',          icon: '🐠', title: '2022 Boston Aquarium Day Trip', desc: 'New England Aquarium, Boston, MA' },
+        { year: 2021, place: 'dc',       href: '2021DCTrip/',              dates: 'October 15 – 17, 2021',    icon: '🏛️', title: '2021 Washington, D.C.',        desc: 'D.C. monuments & Culpeper, VA' }
+    ];
+
+    const YEAR_COLORS = { 2026: '#c8102e', 2025: '#00838f', 2024: '#1565c0', 2023: '#2e7d32', 2022: '#ef6c00', 2021: '#6a1b9a' };
+    const VIEW_KEY = 'tripPlannerHomeView';
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function color(year) { return YEAR_COLORS[year] || '#2c5f8a'; }
+
+    function cardHtml(t, extraClass) {
+        return '<a class="trip' + (extraClass ? ' ' + extraClass : '') + '" href="' + esc(t.href) + '">' +
+            '<div class="trip-dates">' + esc(t.dates) + '</div>' +
+            '<div class="trip-title">' + t.icon + ' ' + esc(t.title) + '</div>' +
+            '<div class="trip-desc">' + esc(t.desc) + '</div>' +
+            '<span class="trip-go">Open →</span></a>';
+    }
+
+    /* ===================== Upcoming ===================== */
+    document.getElementById('upcoming').innerHTML = cardHtml(UPCOMING, 'upcoming');
+    document.getElementById('pastCount').textContent = '· ' + PAST.length + ' trips';
+
+    /* ===================== Timeline ===================== */
+    function renderTimeline() {
+        let html = '<div class="timeline">';
+        let lastYear = null;
+        PAST.forEach(t => {
+            if (t.year !== lastYear) {
+                html += '<div class="tl-year">' + t.year + '</div>';
+                lastYear = t.year;
+            }
+            html += '<div class="tl-item" style="--dot:' + color(t.year) + '">' + cardHtml(t) + '</div>';
+        });
+        document.getElementById('view-timeline').innerHTML = html + '</div>';
+    }
+
+    /* ===================== Map ===================== */
+    let map = null;
+
+    function initMap() {
+        const box = document.getElementById('map');
+        if (map) return;
+        if (typeof L === 'undefined') {
+            box.innerHTML = '<div class="map-msg">The map could not load. It needs an internet connection. The timeline view still works.</div>';
+            return;
+        }
+        box.innerHTML = '';
+        map = L.map('map', { scrollWheelZoom: false });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors'
+        }).addTo(map);
+
+        // One pin per place. A place with several trips shows how many.
+        const bounds = [];
+        Object.keys(PLACES).forEach(key => {
+            const trips = PAST.filter(t => t.place === key);
+            if (!trips.length) return;
+            const p = PLACES[key];
+            const newest = trips[0];
+            const label = trips.length > 1 ? String(trips.length) : String(newest.year).slice(2);
+            const icon = L.divIcon({
+                className: '',
+                html: '<div class="trip-pin" style="--c:' + color(newest.year) + '">' + label + '</div>',
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -14]
+            });
+            const popup = '<strong>' + esc(p.name) + '</strong>' + trips.map(t =>
+                '<div class="popup-trip"><a href="' + esc(t.href) + '">' + t.icon + ' ' + esc(t.title) + '</a><small>' + esc(t.dates) + '</small></div>').join('');
+            L.marker([p.lat, p.lon], { icon, title: p.name }).addTo(map).bindPopup(popup);
+            bounds.push([p.lat, p.lon]);
+        });
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 7 });
+
+        const years = Array.from(new Set(PAST.map(t => t.year)));
+        document.getElementById('legend').innerHTML =
+            years.map(y => '<span style="--c:' + color(y) + '">' + y + '</span>').join('') +
+            '<span style="--c:#555">Number = trips to that place</span>';
+    }
+
+    /* ===================== Toggle ===================== */
+    function setView(view) {
+        const isMap = view === 'map';
+        document.getElementById('btn-timeline').classList.toggle('active', !isMap);
+        document.getElementById('btn-map').classList.toggle('active', isMap);
+        document.getElementById('view-timeline').hidden = isMap;
+        document.getElementById('view-map').hidden = !isMap;
+        try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* storage unavailable */ }
+        if (isMap) {
+            initMap();
+            if (map) setTimeout(() => map.invalidateSize(), 50);
+        }
+    }
+
+    document.getElementById('btn-timeline').addEventListener('click', () => setView('timeline'));
+    document.getElementById('btn-map').addEventListener('click', () => setView('map'));
+
+    renderTimeline();
+    let saved = 'timeline';
+    try { saved = localStorage.getItem(VIEW_KEY) === 'map' ? 'map' : 'timeline'; } catch (e) { /* default */ }
+    setView(saved);
+</script>
 
 </body>
 </html>

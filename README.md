@@ -26,10 +26,14 @@ The login page hashes what you type with SHA-1 and tries to open `<hash>/index.h
 This keeps casual visitors out, but it is not real security. The repo is public, so anyone can read the folder name and every file in it.
 Do not put private information in a trip page: no home address, no private home or rental addresses, no confirmation numbers, no budget, and no details about children.
 
+## The home page
+
+The upcoming trip is a card at the top. Past trips can be shown as a timeline or as pins on a map, and the page remembers which one you picked. Both views read the same two lists (`PAST` and `PLACES`) near the top of the script in `<hash>/index.html`.
+
 ## Add a trip
 
 1. Create `<hash>/<year><Name>Trip/index.html`.
-2. Add a card for it in `<hash>/index.html`.
+2. Add the trip to `PAST` in `<hash>/index.html` (and its city to `PLACES` if the map does not have it yet).
 3. Add a "← All trips" link that points to `../` so people can get back to the home page.
 4. Commit and push. GitHub Pages republishes in about a minute.
 
