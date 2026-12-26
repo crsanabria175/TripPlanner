@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>2024 Bahamas Cruise</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+
+        :root {
+            --primary: #1a3a5c;
+            --primary-light: #2c5f8a;
+            --accent: #c8102e;
+            --accent-light: #ff6b6b;
+            --gold: #b4975a;
+            --bg: #f5f5f0;
+            --card-bg: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #666;
+            --highlight-bg: #fff8e1;
+            --highlight-border: #ffc107;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'%3E%3Cpath d='M50 2 L52 8 H58 L53 12 L55 18 L50 14 L45 18 L47 12 L42 8 H48 Z' fill='rgba(255,255,255,0.05)'/%3E%3C/svg%3E") repeat;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+            position: relative;
+        }
+
+        .header .hotel-info {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .current-time {
+            text-align: center;
+            padding: 0.5rem;
+            background: var(--highlight-bg);
+            border-bottom: 2px solid var(--highlight-border);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .current-time strong { color: var(--primary); }
+
+        .tabs {
+            display: flex;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.9rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover { background: #f8f8f8; color: var(--primary); }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--accent);
+            background: #fafafa;
+        }
+
+        .tab .tab-date {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .tab-content { display: none; padding: 1rem; max-width: 800px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+
+        .event-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1rem 1rem 1rem 1.2rem;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-light);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .event-card.highlight {
+            border-left-color: var(--highlight-border);
+            background: var(--highlight-bg);
+            box-shadow: 0 0 0 2px var(--highlight-border), var(--shadow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 2px var(--highlight-border), var(--shadow); }
+            50% { box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.3), var(--shadow); }
+        }
+
+        .event-card.highlight::before {
+            content: '📍 HAPPENING NOW';
+            position: absolute;
+            top: -10px;
+            right: 12px;
+            background: var(--highlight-border);
+            color: #333;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .event-time {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .event-details {
+            font-size: 0.88rem;
+            color: var(--text-light);
+        }
+
+        .event-details ul {
+            margin: 0.4rem 0 0 1.2rem;
+            padding: 0;
+        }
+
+        .event-details li { margin-bottom: 0.2rem; }
+
+        .section-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1.2rem 0 0.6rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .note-card {
+            background: #e8f4fd;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #2196f3;
+            font-size: 0.88rem;
+        }
+
+        .note-card.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .note-card.important {
+            background: #fce4ec;
+            border-left-color: var(--accent);
+        }
+
+        .note-card strong { color: var(--primary); }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .option-item {
+            background: #f0f4f8;
+            padding: 0.5rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .option-item .emoji { font-size: 1rem; }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.4rem; }
+            .tab { font-size: 0.75rem; padding: 0.7rem 0.3rem; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+        .back-link { position: absolute; top: 0.6rem; left: 0.8rem; z-index: 2; color: #fff; opacity: 0.85; font-size: 0.8rem; text-decoration: none; }
+        .back-link:hover { opacity: 1; text-decoration: underline; }
+        /* Overview */
+        .panel { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 1rem; margin-bottom: 0.75rem; }
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+        .stat { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 0.7rem 0.5rem; text-align: center; border-top: 3px solid var(--gold); }
+        .stat-num { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.72rem; color: var(--text-light); }
+        .map-panel { padding: 0.75rem; }
+        #map { height: 460px; border-radius: 10px; background: #e8eef3; position: relative; z-index: 1; }
+        .map-msg { padding: 1rem; color: var(--text-light); font-size: 0.88rem; }
+        .map-legend { font-size: 0.78rem; color: var(--text-light); margin-top: 0.5rem; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+        .chip { border: 2px solid var(--chip, #999); background: white; color: var(--chip, #333); font-weight: 700; font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer; font-family: inherit; }
+        .chip.active { background: var(--chip, #333); color: white; }
+        .pin { font-size: 1.4rem; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+        .day-list { background: white; border-radius: 12px; box-shadow: var(--shadow); padding: 0.8rem 1rem; margin-bottom: 0.6rem; border-left: 4px solid var(--c, #999); }
+        .day-list h3 { font-size: 0.98rem; color: var(--primary); display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+        .day-list h3 a { color: var(--primary); text-decoration: none; cursor: pointer; }
+        .day-list h3 a:hover { text-decoration: underline; }
+        .day-miles { font-size: 0.78rem; font-weight: 400; color: var(--text-light); }
+        .day-list ul.stop-lines { list-style: none; margin: 0.4rem 0 0 0; padding: 0; font-size: 0.86rem; color: var(--text); }
+        .day-list li { margin-bottom: 0.2rem; }
+        .day-list li strong { color: var(--primary); }
+        .day-list li span { color: var(--text-light); }
+        @media (max-width: 600px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            #map { height: 340px; }
+        }    
+        /* Cruise page */
+        .event-meta { font-size: 0.82rem; color: var(--text-light); margin-top: 0.35rem; }
+        .event-meta a { color: var(--primary-light); font-weight: 600; text-decoration: none; }
+        .event-meta a:hover { text-decoration: underline; }
+        .footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.75rem; }
+        .panel h3 { font-size: 1rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .glance { list-style: none; margin: 0; padding: 0; }
+        .glance li { padding: 0.4rem 0; border-top: 1px solid #eceff3; font-size: 0.9rem; }
+        .glance li:first-child { border-top: none; }
+        .glance strong { color: var(--primary); }
+        .bar-row { display: grid; grid-template-columns: 15rem 1fr 8.5rem; gap: 0.6rem; align-items: center; padding: 0.3rem 0; font-size: 0.88rem; }
+        .bar-label { font-weight: 600; color: var(--primary); }
+        .bar-track { background: #eceff3; border-radius: 999px; height: 0.8rem; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; }
+        .bar-amt { text-align: right; font-weight: 700; }
+        .bar-amt span { font-weight: 400; color: var(--text-light); font-size: 0.78rem; }
+        .bd-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-top: 1px solid #eceff3; font-size: 0.9rem; }
+        .bd-row:first-of-type { border-top: none; }
+        .bd-sub { font-size: 0.78rem; color: var(--text-light); }
+        .bd-amt { font-weight: 600; text-align: right; white-space: nowrap; }
+        .subtotal { display: flex; justify-content: space-between; font-weight: 700; color: var(--primary); padding-top: 0.6rem; margin-top: 0.3rem; border-top: 2px solid var(--gold); }
+        @media (max-width: 600px) {
+            .bar-row { grid-template-columns: 1fr 7rem; }
+            .bar-track { grid-column: 1 / -1; order: 3; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a class="back-link" href="../">← All trips</a>
+    <h1>🚢 Bahamas Cruise — 2024</h1>
+    <div class="subtitle">February 28 – March 5, 2024</div>
+    <div class="hotel-info">Liberty of the Seas · Fort Lauderdale · Nassau · Perfect Day at CocoCay</div>
+</div>
+
+<div class="tabs">
+    <button class="tab active" onclick="showTab('summary')" id="tab-summary">Summary<span class="tab-date">Map</span></button>
+    <button class="tab" onclick="showTab('itinerary')" id="tab-itinerary">Itinerary<span class="tab-date">Day by day</span></button>
+    <button class="tab" onclick="showTab('costs')" id="tab-costs">💲 Costs<span class="tab-date">Spending</span></button>
+</div>
+
+<!-- ==================== SUMMARY ==================== -->
+<div class="tab-content active" id="content-summary">
+
+    <div class="section-header">🗺️ Trip Summary</div>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="panel map-panel">
+        <div id="map"><div class="map-msg">Loading map…</div></div>
+        <div class="map-legend">⚓ Fort Lauderdale (hotel and cruise port) · 🏝️ Ports of call. The dashed line is the ship's route.</div>
+    </div>
+
+    <div class="panel">
+        <h3>The trip at a glance</h3>
+        <ul class="glance">
+            <li><strong>Wed, Feb 28</strong> · Pick up the rental, then drive south that night</li>
+            <li><strong>Thu, Feb 29</strong> · Drive to Florida, arrive at the hotel at 10 PM</li>
+            <li><strong>Fri, Mar 1</strong> · Check out, board Liberty of the Seas</li>
+            <li><strong>Sat, Mar 2</strong> · Cruise: Nassau, Bahamas</li>
+            <li><strong>Sun, Mar 3</strong> · Cruise: Perfect Day at CocoCay, Bahamas</li>
+            <li><strong>Mon, Mar 4</strong> · Back at port, drive north</li>
+            <li><strong>Tue, Mar 5</strong> · Home</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ==================== ITINERARY ==================== -->
+<div class="tab-content" id="content-itinerary">
+
+    <div class="section-header">🚗 Wednesday, February 28 — Heading South</div>
+
+    <div class="event-card">
+        <div class="event-time">4:30 PM</div>
+        <div class="event-title">🚗 Pick up the rental car</div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">9:00 PM</div>
+        <div class="event-title">🌙 Depart for Florida</div>
+    </div>
+
+    <div class="section-header">🛣️ Thursday, February 29 — Drive to Florida</div>
+
+    <div class="event-card">
+        <div class="event-time">All day</div>
+        <div class="event-title">🛣️ Drive to Florida</div>
+        <div class="event-details">Gas and food stops along the way (see Costs).</div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">10:00 PM</div>
+        <div class="event-title">🏨 Arrive at the hotel</div>
+        <div class="event-details"><strong>Hyatt Place Fort Lauderdale Cruise Port &amp; Convention Center</strong><br>Check-in was open from 3:00 PM. One room with two double beds, high floor. Checkout was at noon.</div>
+        <div class="event-meta">📍 1851 SE 10th Ave, Fort Lauderdale, FL 33316 · <a href="https://www.google.com/maps/search/?api=1&query=1851%20SE%2010th%20Ave%2C%20Fort%20Lauderdale%2C%20FL%2033316" target="_blank" rel="noopener">Map</a></div>
+    </div>
+
+    <div class="section-header">⚓ Friday, March 1 — Board the Ship</div>
+
+    <div class="event-card">
+        <div class="event-time">Morning</div>
+        <div class="event-title">🧳 Check out of the hotel</div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">Check-in 11:30 AM – 3:00 PM · Sails 4:30 PM</div>
+        <div class="event-title">🚢 Board Liberty of the Seas</div>
+        <div class="event-details">3-night Bahamas and Perfect Day cruise on Royal Caribbean.</div>
+        <div class="event-meta">📍 Port Everglades, 1850 Eller Dr, Fort Lauderdale, FL 33316 · <a href="https://www.google.com/maps/search/?api=1&query=1850%20Eller%20Dr%2C%20Fort%20Lauderdale%2C%20FL%2033316" target="_blank" rel="noopener">Map</a></div>
+    </div>
+
+    <div class="section-header">🏝️ Saturday, March 2 — Nassau</div>
+
+    <div class="event-card">
+        <div class="event-time">8:00 AM – 5:00 PM</div>
+        <div class="event-title">🏝️ Cruise day: Nassau, Bahamas</div>
+        <div class="event-details">The ship was in port from 8:00 AM until 5:00 PM.</div>
+    </div>
+
+    <div class="section-header">🏖️ Sunday, March 3 — Perfect Day at CocoCay</div>
+
+    <div class="event-card">
+        <div class="event-time">7:00 AM – 5:00 PM</div>
+        <div class="event-title">🏖️ Cruise day: Perfect Day at CocoCay, Bahamas</div>
+        <div class="event-details">Royal Caribbean's private island in the Bahamas.</div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">8:00 AM</div>
+        <div class="event-title">🌊 Thrill Waterpark day passes</div>
+        <div class="event-details">Booked ahead for 8:00 AM.</div>
+    </div>
+
+    <div class="section-header">🚗 Monday, March 4 — Back to Florida, Then North</div>
+
+    <div class="event-card">
+        <div class="event-time">6:00 AM</div>
+        <div class="event-title">⚓ Return to port</div>
+        <div class="event-meta">📍 Port Everglades, 1850 Eller Dr, Fort Lauderdale, FL 33316 · <a href="https://www.google.com/maps/search/?api=1&query=1850%20Eller%20Dr%2C%20Fort%20Lauderdale%2C%20FL%2033316" target="_blank" rel="noopener">Map</a></div>
+    </div>
+
+    <div class="event-card">
+        <div class="event-time">After disembarking</div>
+        <div class="event-title">🛣️ Depart Florida</div>
+        <div class="event-details">Drive north, with fuel and food stops (see Costs).</div>
+    </div>
+
+    <div class="section-header">🏠 Tuesday, March 5 — Home</div>
+
+    <div class="event-card">
+        <div class="event-time">Afternoon</div>
+        <div class="event-title">🏠 Return home</div>
+        <div class="event-details">The rental car was returned at 3:59 PM, with a full tank. About 2,930 miles driven.</div>
+    </div>
+</div>
+
+<!-- ==================== COSTS ==================== -->
+<div class="tab-content" id="content-costs">
+
+    <div class="section-header">💲 What the Trip Cost</div>
+
+    <div class="stat-grid" id="costStats"></div>
+
+    <div class="panel">
+        <h3>Where the money went</h3>
+        <div id="costBars"></div>
+    </div>
+
+    <div id="costDetails"></div>
+
+    <div class="note-card warning" id="costNotes"></div>
+</div>
+
+<div class="footer">
+    🚢 Bahamas Cruise 2024 · A record of the trip
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    /* ===================== Tabs ===================== */
+    function showTab(day) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-' + day).classList.add('active');
+        document.getElementById('content-' + day).classList.add('active');
+        if (day === 'summary') onSummaryShown();
+    }
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function money(n) {
+        return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    /* ===================== Costs data ===================== */
+    // [when, what, note, amount, category]
+    const CATS = {
+        cruise:   { title: 'Cruise fare, taxes & gratuities', icon: '🚢', color: '#1565c0' },
+        addons:   { title: 'Cruise add-ons (booked ahead)',   icon: '🎟️', color: '#c8102e' },
+        onboard:  { title: 'Spent onboard',                   icon: '🍹', color: '#6a1b9a' },
+        hotel:    { title: 'Hotel',                           icon: '🏨', color: '#00838f' },
+        rental:   { title: 'Rental car',                      icon: '🚗', color: '#ef6c00' },
+        fuel:     { title: 'Gas',                             icon: '⛽', color: '#8d6e63' },
+        dining:   { title: 'Fast food & meals out',           icon: '🍔', color: '#2e7d32' },
+        groceries:{ title: 'Groceries, snacks & pharmacy',    icon: '🛒', color: '#b4975a' },
+        port:     { title: 'Port charge',                     icon: '🅿️', color: '#546e7a' }
+    };
+
+    const TXNS = [
+        ['Booked ahead', 'Cruise fare, taxes and fees',            'Fare of $1,758.00, less discounts, plus $361.23 taxes, fees and port expenses and $144.00 in gratuities. Paid in full before the trip.', 1305.23, 'cruise'],
+
+        ['Nov 21, 2023', 'Thrill Waterpark day passes',             'Day 3 at CocoCay, 8:00 AM.',                 533.94, 'addons'],
+        ['Nov 21, 2023', 'Arcade credit',                           '',                                           79.96,  'addons'],
+        ['Nov 21, 2023', 'Refreshment package',                     '',                                           71.97,  'addons'],
+        ['Nov 21, 2023', 'VOOM Surf + Stream internet package',     '',                                           62.97,  'addons'],
+        ['Nov 21, 2023', 'Taxes on the order',                      '',                                           53.34,  'addons'],
+        ['Nov 21, 2023', 'Gratuities on the order',                 '',                                           12.93,  'addons'],
+        ['Nov 22, 2023', 'Refreshment package',                     'A second order.',                            71.97,  'addons'],
+        ['Nov 22, 2023', 'VOOM Surf + Stream internet package',     'A second order.',                            62.97,  'addons'],
+        ['Nov 22, 2023', 'Gratuities on the order',                 '',                                           12.93,  'addons'],
+
+        ['Mar 3',  'Arcade',                                         '9 charges.',                                14.50,  'onboard'],
+        ['Mar 1–3','Drinks at the pool bar and Squeeze Bar',         '8 charges.',                               111.25,  'onboard'],
+        ['Mar 3',  'Photo gallery',                                  '',                                          99.99,  'onboard'],
+
+        ['Feb 29 – Mar 1', 'Hyatt Place Fort Lauderdale Cruise Port & Convention Center', 'One night. $306.00 for the room and $39.77 in taxes and fees.', 345.77, 'hotel'],
+
+        ['Feb 28 – Mar 5', 'Rental car, one week',                   'Week rate of $269.00, a 6% discount of $16.14, a $28.09 concession fee and $56.19 in tax. Insurance was declined. Returned with a full tank after 2,930 miles.', 337.14, 'rental'],
+
+        ['Feb 29', 'BP',                                             '',                                          39.05,  'fuel'],
+        ['Mar 1',  'Pilot Flying J',                                 '',                                          47.00,  'fuel'],
+        ['Mar 1',  'Sunoco',                                         '',                                          11.17,  'fuel'],
+        ['Mar 5',  'Sunoco',                                         '',                                          14.08,  'fuel'],
+
+        ['Mar 1',  "McDonald's",                                     '',                                          43.37,  'dining'],
+        ['Mar 4',  'Burger King',                                    '',                                          36.89,  'dining'],
+
+        ['Feb 29', 'Wawa',                                           '',                                          54.01,  'groceries'],
+        ['Feb 29', '7-Eleven',                                       '',                                          50.00,  'groceries'],
+        ['Feb 29', 'Walgreens',                                      'Pharmacy.',                                 22.98,  'groceries'],
+        ['Mar 1',  'Wawa',                                           '',                                           2.88,  'groceries'],
+
+        ['Mar 5',  'Charge on Eller Drive, Port Everglades',         'Listed as "Other Expenses". Probably port parking.', 60.00, 'port']
+    ];
+
+    function sum(rows) { return Math.round(rows.reduce((a, r) => a + r[3], 0) * 100) / 100; }
+    const TOTAL = sum(TXNS);
+
+    function renderCosts() {
+        const cats = Object.keys(CATS).map(k => ({ k, rows: TXNS.filter(t => t[4] === k) })).filter(c => c.rows.length);
+        cats.forEach(c => { c.total = sum(c.rows); });
+        cats.sort((a, b) => b.total - a.total);
+
+        const cruiseSide = sum(TXNS.filter(t => ['cruise', 'addons', 'onboard'].includes(t[4])));
+        const road = Math.round((TOTAL - cruiseSide) * 100) / 100;
+
+        document.getElementById('costStats').innerHTML = [
+            [money(TOTAL), 'Total trip cost'],
+            [money(cruiseSide), 'The cruise and everything on it'],
+            [money(road), 'Hotel, car, gas and food'],
+            ['3 nights', 'At sea and in the Bahamas']
+        ].map(s => '<div class="stat"><div class="stat-num">' + s[0] + '</div><div class="stat-label">' + esc(s[1]) + '</div></div>').join('');
+
+        document.getElementById('costBars').innerHTML = cats.map(c => {
+            const pct = c.total / TOTAL * 100;
+            return '<div class="bar-row"><div class="bar-label">' + CATS[c.k].icon + ' ' + esc(CATS[c.k].title) + '</div>' +
+                '<div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%;background:' + CATS[c.k].color + '"></div></div>' +
+                '<div class="bar-amt">' + money(c.total) + ' <span>' + Math.round(pct) + '%</span></div></div>';
+        }).join('');
+
+        document.getElementById('costDetails').innerHTML = cats.map(c =>
+            '<div class="panel bd-panel" style="border-left:4px solid ' + CATS[c.k].color + '"><h3>' + CATS[c.k].icon + ' ' + esc(CATS[c.k].title) + '</h3>' +
+            c.rows.map(t =>
+                '<div class="bd-row"><div class="bd-name">' + esc(t[1]) +
+                '<div class="bd-sub">' + esc(t[0]) + (t[2] ? ' · ' + esc(t[2]) : '') + '</div></div>' +
+                '<div class="bd-amt">' + money(t[3]) + '</div></div>').join('') +
+            '<div class="subtotal"><span>Subtotal</span><span>' + money(c.total) + '</span></div></div>').join('');
+
+        document.getElementById('costNotes').innerHTML =
+            '<strong>Things to know:</strong><ul style="margin:0.3rem 0 0 1.2rem">' +
+            '<li>The cruise fare and add-ons were paid ahead of time, and the onboard charges were settled at the end of the cruise.</li>' +
+            '<li>Gas, food and grocery charges come from card transactions, with the dates shown on them. A few posted a day or more after the purchase.</li>' +
+            '<li>The charge on Eller Drive is an assumption. It sits at the cruise port, so it is most likely parking.</li>' +
+            '</ul>';
+    }
+
+    /* ===================== Summary ===================== */
+    const STATS = [
+        ['7 days', 'Feb 28 – Mar 5, 2024'],
+        ['3 nights', 'Liberty of the Seas'],
+        ['2 ports', 'Nassau & Perfect Day at CocoCay'],
+        [money(TOTAL), 'Total trip cost']
+    ];
+
+    const PORTS = [
+        { name: 'Fort Lauderdale, FL', lat: 26.0990, lon: -80.1250, icon: '⚓', note: 'Hotel (1851 SE 10th Ave) and cruise port (Port Everglades, 1850 Eller Dr). Sailed Fri, Mar 1 at 4:30 PM and returned Mon, Mar 4 at 6:00 AM.' },
+        { name: 'Nassau, Bahamas', lat: 25.0798, lon: -77.3424, icon: '🏝️', note: 'Sat, Mar 2 · 8:00 AM – 5:00 PM' },
+        { name: 'Perfect Day at CocoCay, Bahamas', lat: 25.8185, lon: -77.9380, icon: '🏖️', note: 'Sun, Mar 3 · 7:00 AM – 5:00 PM' }
+    ];
+
+    let map = null;
+
+    function renderSummary() {
+        document.getElementById('statGrid').innerHTML = STATS.map(s =>
+            '<div class="stat"><div class="stat-num">' + esc(s[0]) + '</div><div class="stat-label">' + esc(s[1]) + '</div></div>').join('');
+    }
+
+    function initMap() {
+        const box = document.getElementById('map');
+        if (map) return;
+        if (typeof L === 'undefined') {
+            box.innerHTML = '<div class="map-msg">The map could not load. It needs an internet connection.</div>';
+            return;
+        }
+        box.innerHTML = '';
+        map = L.map('map', { scrollWheelZoom: false });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors'
+        }).addTo(map);
+
+        const pts = PORTS.map(p => [p.lat, p.lon]);
+        // The ship's route: Fort Lauderdale, Nassau, CocoCay, and back.
+        L.polyline([pts[0], pts[1], pts[2], pts[0]], { color: '#1565c0', weight: 3, opacity: 0.85, dashArray: '8 8' }).addTo(map);
+
+        PORTS.forEach(p => {
+            const icon = L.divIcon({ className: '', html: '<div class="pin">' + p.icon + '</div>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] });
+            L.marker([p.lat, p.lon], { icon, title: p.name }).addTo(map).bindPopup('<strong>' + esc(p.name) + '</strong><br>' + esc(p.note));
+        });
+        map.fitBounds(pts, { padding: [40, 40] });
+    }
+
+    function onSummaryShown() {
+        initMap();
+        if (map) setTimeout(() => { map.invalidateSize(); map.fitBounds(PORTS.map(p => [p.lat, p.lon]), { padding: [40, 40] }); }, 50);
+    }
+
+    renderSummary();
+    renderCosts();
+    onSummaryShown();
+</script>
+
+</body>
+</html>

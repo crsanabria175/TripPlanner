@@ -100,8 +100,8 @@
             position: relative;
             display: grid;
             grid-template-columns: repeat(var(--n), minmax(104px, 1fr));
-            min-width: 780px;
-            padding: 0 38px 0 12px;
+            min-width: calc(var(--n) * 104px + 64px);
+            padding: 0 34px 0 30px;
         }
         .hline::before {
             content: '';
@@ -121,7 +121,7 @@
             border-top: 7px solid transparent;
             border-bottom: 7px solid transparent;
         }
-        .hl-col { min-width: 0; position: relative; display: grid; grid-template-rows: var(--tile-area) var(--axis) var(--tile-area); justify-items: center; }
+        .hl-col { min-width: 0; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--tile-area) var(--axis) var(--tile-area); justify-items: center; }
         .hl-top, .hl-bottom { display: flex; flex-direction: column; align-items: center; width: 100%; }
         .hl-top { justify-content: flex-end; }
         .hl-bottom { justify-content: flex-start; }
@@ -234,7 +234,8 @@
         nyc:      { name: 'New York City',                 lat: 40.7580, lon: -73.9855 },
         philly:   { name: 'Philadelphia, PA',              lat: 39.9526, lon: -75.1652 },
         newpaltz: { name: 'New Paltz, NY',                 lat: 41.7476, lon: -74.0868 },
-        boston:   { name: 'Boston, MA',                    lat: 42.3601, lon: -71.0589 }
+        boston:   { name: 'Boston, MA',                    lat: 42.3601, lon: -71.0589 },
+        bahamas:  { name: 'Nassau & CocoCay, Bahamas',     lat: 25.0798, lon: -77.3424 }
     };
 
     // Newest first. "name", "range" and "short" feed the small timeline tiles.
@@ -242,6 +243,7 @@
         { year: 2026, place: 'dc',       href: '2026DCTrip/',              dates: 'April 29 – May 1, 2026',   icon: '🏛️', title: '2026 Washington, D.C.',        name: 'D.C. Class Trip',    range: 'Apr 29 – May 1', short: 'Apr 2026', desc: '8th grade class trip' },
         { year: 2026, place: 'smokies',  href: '2026SmokyMountainsTrip/',  dates: 'February 13 – 18, 2026',   icon: '🏔️', title: '2026 Smoky Mountains Trip',    name: 'Smoky Mountains',    range: 'Feb 13 – 18',    short: 'Feb 2026', desc: 'Pigeon Forge, Gatlinburg & Sevierville, TN' },
         { year: 2024, place: 'nyc',      href: '2024NYCTrip/',             dates: 'November 24, 2024',        icon: '🎄', title: '2024 NYC Day Trip',            name: 'NYC Day Trip',       range: 'Nov 24',         short: 'Nov 2024', desc: 'Rockettes Christmas Spectacular, Rockefeller Center & Times Square' },
+        { year: 2024, place: 'bahamas',  href: '2024BahamasCruise/',       dates: 'February 28 – March 5, 2024', icon: '🚢', title: '2024 Bahamas Cruise',       name: 'Bahamas Cruise',     range: 'Feb 28 – Mar 5', short: 'Mar 2024', desc: 'Liberty of the Seas, Nassau & Perfect Day at CocoCay' },
         { year: 2023, place: 'philly',   href: '2023PhiladelphiaTrip/',    dates: 'November 2 – 5, 2023',     icon: '🔔', title: '2023 Philadelphia Trip',       name: 'Philadelphia',       range: 'Nov 2 – 5',      short: 'Nov 2023', desc: 'Valley Forge, Independence Hall, Camden & more' },
         { year: 2022, place: 'newpaltz', href: '2022NewPaltzTrip/',        dates: 'September 23 – 25, 2022',  icon: '🍎', title: '2022 Weekend in New Paltz',    name: 'New Paltz',  range: 'Sep 23 – 25',    short: 'Sep 2022', desc: 'Angry Orchard, Mohonk Preserve & Huguenot Street' },
         { year: 2022, place: 'boston',   href: '2022BostonAquariumTrip/',  dates: 'August 21, 2022',          icon: '🐠', title: '2022 Boston Aquarium Day Trip', name: 'Boston Aquarium',   range: 'Aug 21',         short: 'Aug 2022', desc: 'New England Aquarium, Boston, MA' },
