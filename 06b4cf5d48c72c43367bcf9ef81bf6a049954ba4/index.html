@@ -235,6 +235,8 @@
         philly:   { name: 'Philadelphia, PA',              lat: 39.9526, lon: -75.1652 },
         newpaltz: { name: 'New Paltz, NY',                 lat: 41.7476, lon: -74.0868 },
         boston:   { name: 'Boston, MA',                    lat: 42.3601, lon: -71.0589 },
+        hershey:  { name: 'Hershey, PA',                  lat: 40.2877, lon: -76.6547 },
+        utica:    { name: 'Utica Zoo, Utica, NY',          lat: 43.0823, lon: -75.2454 },
         bahamas:  { name: 'Nassau & CocoCay, Bahamas',     lat: 25.0798, lon: -77.3424 }
     };
 
@@ -242,11 +244,13 @@
     const PAST = [
         { year: 2026, place: 'dc',       href: '2026DCTrip/',              dates: 'April 29 – May 1, 2026',   icon: '🏛️', title: '2026 Washington, D.C.',        name: 'D.C. Class Trip',    range: 'Apr 29 – May 1', short: 'Apr 2026', desc: '8th grade class trip' },
         { year: 2026, place: 'smokies',  href: '2026SmokyMountainsTrip/',  dates: 'February 13 – 18, 2026',   icon: '🏔️', title: '2026 Smoky Mountains Trip',    name: 'Smoky Mountains',    range: 'Feb 13 – 18',    short: 'Feb 2026', desc: 'Pigeon Forge, Gatlinburg & Sevierville, TN' },
+        { year: 2025, place: 'hershey',  href: '2025HersheyParkTrip/',     dates: 'June 29 – July 5, 2025',   icon: '🎢', title: '2025 Hershey Park Trip',       name: 'Hershey Park',       range: 'Jun 29 – Jul 5', short: 'Jun 2025', desc: 'Hersheypark, Elmwood Park Zoo & Harrisburg, PA' },
         { year: 2024, place: 'nyc',      href: '2024NYCTrip/',             dates: 'November 24, 2024',        icon: '🎄', title: '2024 NYC Day Trip',            name: 'NYC Day Trip',       range: 'Nov 24',         short: 'Nov 2024', desc: 'Rockettes Christmas Spectacular, Rockefeller Center & Times Square' },
         { year: 2024, place: 'bahamas',  href: '2024BahamasCruise/',       dates: 'February 28 – March 5, 2024', icon: '🚢', title: '2024 Bahamas Cruise',       name: 'Bahamas Cruise',     range: 'Feb 28 – Mar 5', short: 'Mar 2024', desc: 'Liberty of the Seas, Nassau & Perfect Day at CocoCay' },
         { year: 2023, place: 'philly',   href: '2023PhiladelphiaTrip/',    dates: 'November 2 – 5, 2023',     icon: '🔔', title: '2023 Philadelphia Trip',       name: 'Philadelphia',       range: 'Nov 2 – 5',      short: 'Nov 2023', desc: 'Valley Forge, Independence Hall, Camden & more' },
         { year: 2022, place: 'newpaltz', href: '2022NewPaltzTrip/',        dates: 'September 23 – 25, 2022',  icon: '🍎', title: '2022 Weekend in New Paltz',    name: 'New Paltz',  range: 'Sep 23 – 25',    short: 'Sep 2022', desc: 'Angry Orchard, Mohonk Preserve & Huguenot Street' },
         { year: 2022, place: 'boston',   href: '2022BostonAquariumTrip/',  dates: 'August 21, 2022',          icon: '🐠', title: '2022 Boston Aquarium Day Trip', name: 'Boston Aquarium',   range: 'Aug 21',         short: 'Aug 2022', desc: 'New England Aquarium, Boston, MA' },
+        { year: 2022, place: 'utica',    href: '2022UticaZooTrip/',       dates: 'June 25, 2022',            icon: '🦁', title: '2022 Utica Zoo Day Trip',      name: 'Utica Zoo',         range: 'Jun 25',         short: 'Jun 2022', desc: 'Day trip to the Utica Zoo, Utica, NY' },
         { year: 2021, place: 'dc',       href: '2021DCTrip/',              dates: 'October 15 – 17, 2021',    icon: '🏛️', title: '2021 Washington, D.C.',        name: 'Washington, D.C.',   range: 'Oct 15 – 17',    short: 'Oct 2021', desc: 'D.C. monuments & Culpeper, VA' }
     ];
     const YEAR_COLORS = { 2026: '#c8102e', 2025: '#00838f', 2024: '#1565c0', 2023: '#2e7d32', 2022: '#ef6c00', 2021: '#6a1b9a' };
